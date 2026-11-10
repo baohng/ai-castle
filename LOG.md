@@ -11,3 +11,10 @@
   First api call using anthropic and openai sdk
   Printed response from AI models, input token, output token
 - Start next session with: Complete remain ch.1, do the day 2 labs
+
+### 2026-11-10 -- Week 1, Day 2, Session 2
+- Done:
+  Ex1: stop_reason when max_tokens = 10 is max_token; content is an array of object
+  Ex2: API is stateless, if not send the history then the model will now know who am I or what I sent previous. Input token increase if I send the history in the next api call
+  Ex3: DeepSeek doesn't react to prefill exercise. May will need to try with openai api key or claude api key later
+- Start next session with: Write the chatbot, try to complete the AI Engineer ch.1
