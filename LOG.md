@@ -25,3 +25,10 @@
   Done with system prompt. With no system prompt, model able to generate as many output token that they want. With unclear system prompt, hard to identify what is different. With specific system prompt, the model answer follow the requirement in system prompt
   Move from DeepSeek API to Claude for learning the output format more efficient
 - Start next session with: model parameter
+
+### 2026-11-11 -- Week 1, Day 3, Session 2
+- Done:
+  New model doesn't accept some parameter like temperature, top_p, top_k.
+  Working aroung with effort.
+  Understand the max_tokens and awareness about it when use (like when max token reached when model thinking, nothing responsed and we still be costed)
+- Start next session with: streaming output and reading AI Engineering next chapter
