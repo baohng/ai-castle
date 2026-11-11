@@ -18,3 +18,10 @@
   Ex2: API is stateless, if not send the history then the model will now know who am I or what I sent previous. Input token increase if I send the history in the next api call
   Ex3: DeepSeek doesn't react to prefill exercise. May will need to try with openai api key or claude api key later
 - Start next session with: Write the chatbot, try to complete the AI Engineer ch.1
+
+### 2026-11-11 -- Week 1, Day 3, Session 1
+- Done:
+  Done with implement the chatbot.py
+  Done with system prompt. With no system prompt, model able to generate as many output token that they want. With unclear system prompt, hard to identify what is different. With specific system prompt, the model answer follow the requirement in system prompt
+  Move from DeepSeek API to Claude for learning the output format more efficient
+- Start next session with: model parameter
