@@ -32,3 +32,9 @@
   Working aroung with effort.
   Understand the max_tokens and awareness about it when use (like when max token reached when model thinking, nothing responsed and we still be costed)
 - Start next session with: streaming output and reading AI Engineering next chapter
+
+### 2026-11-12 -- Week 1, Day 4, Session 1
+- Done:
+  Complete the exercise that print out the token when using Vietnamese and when using English
+  Compare the token and read why languague used not English will cost more token
+- Start next session with: streaming
