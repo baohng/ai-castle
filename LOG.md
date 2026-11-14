@@ -38,3 +38,11 @@
   Complete the exercise that print out the token when using Vietnamese and when using English
   Compare the token and read why languague used not English will cost more token
 - Start next session with: streaming
+
+### 2026-11-14 -- Week 1, Day 5, Session 1
+- Done:
+  Streaming output
+  Handle 2 edge case when the stop_reason is refusal and max_tokens
+  Understand the thinking process when using effort
+  Assign streaming into the chatbot
+- Start next session with: read the AI Engineer book, research on sampling
