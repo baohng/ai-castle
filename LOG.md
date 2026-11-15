@@ -46,3 +46,12 @@
   Understand the thinking process when using effort
   Assign streaming into the chatbot
 - Start next session with: read the AI Engineer book, research on sampling
+
+### 2026-11-15 -- Week 1, Day 6, Session 1
+- Done:
+  Flow of pipeline: logits -> temperature -> softmax -> cut top-k/top-p -> normoalization -> pick sample
+  Understand and implement softmax, temperature, sampling, top-k, top-p without using any library
+  Softmax avoid overflowError by minus the max logit befor exp
+  top-k will always keep the correct k token, while top-p will bounce follow the certain of the model. The more model assurance, the kept will be minimum while the model consider will keep more.
+  Claude API not allow to modify these parameter anymore, but sampling still happened each time call api
+- Start next session with: Read the book
