@@ -55,3 +55,9 @@
   top-k will always keep the correct k token, while top-p will bounce follow the certain of the model. The more model assurance, the kept will be minimum while the model consider will keep more.
   Claude API not allow to modify these parameter anymore, but sampling still happened each time call api
 - Start next session with: Read the book
+
+### 2026-11-16 -- Week 2, Day 7, Session 1
+- Done:
+  Read chapter 1, 2 of the AI Engineer book
+  Done day 1 of week prompt engineering and structured output with extract JSON by using pure prompt, and orchestrate error
+- Start next session with: Validate using Pydatic, auto retry when wrong schema
