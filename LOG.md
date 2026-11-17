@@ -61,3 +61,9 @@
   Read chapter 1, 2 of the AI Engineer book
   Done day 1 of week prompt engineering and structured output with extract JSON by using pure prompt, and orchestrate error
 - Start next session with: Validate using Pydatic, auto retry when wrong schema
+
+### 2026-11-17 -- Week 2, Day 8, Session 1
+- Done:
+  Pydantic will auto convert the type, but only in case the convert not cause losing data
+  We can use retry strategies to make the model make the output matches with the schema, but not warranty that the output will match the truth.
+- Start next session with: Rebuild structured outputs with messages.parse and compare the error rate between 2 way
