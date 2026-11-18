@@ -1,19 +1,12 @@
-from pydantic import BaseModel, Field, ValidationError
-from decimal import Decimal
-import datetime
-from dotenv import load_dotenv
-from anthropic import Anthropic
 import json
+
+from anthropic import Anthropic
+from dotenv import load_dotenv
+from extractor import Invoice, extract_parsed
+from pydantic import ValidationError
 
 load_dotenv()
 client = Anthropic()
-
-class Invoice(BaseModel):
-    invoice_number: str | None = None
-    customer_name: str | None = None
-    date: datetime.date | None
-    total_amount: Decimal = Field(decimal_places = 2)
-    currency: str
 
 invoices = [
     """CÔNG TY TNHH MINH PHÁT
@@ -38,14 +31,15 @@ Chỉ trả về đúng một object JSON, không markdown, không giải thích
 Hóa đơn:
 """
 
-def extract(invoice_text, max_retries = 2):
+
+def extract(invoice_text, max_retries=2):
     messages = [{"role": "user", "content": prompt + invoice_text}]
     for attempt in range(max_retries + 1):
         r = client.messages.create(
-            model='claude-haiku-5-5',
+            model="claude-haiku-5-5",
             max_tokens=2000,
             messages=messages,
-            output_config={"effort": "low"}
+            output_config={"effort": "low"},
         )
         if r.stop_reason in ("refusal", "max_tokens"):
             return None, attempt
@@ -55,26 +49,22 @@ def extract(invoice_text, max_retries = 2):
         except (json.JSONDecodeError, ValidationError) as e:
             print(f"    Lần {attempt}: {e}")
             messages.append({"role": "assistant", "content": r.content})
-            messages.append({"role": "user", "content": f"JSON chưa hợp lệ:\n{e}\nChỉ trả lại JSON đã sửa."})
+            messages.append(
+                {
+                    "role": "user",
+                    "content": f"JSON chưa hợp lệ:\n{e}\nChỉ trả lại JSON đã sửa.",
+                }
+            )
     return None, attempt
+
 
 SO_LAN = 3
 
-def extract_parsed(text):
-    r = client.messages.parse(
-        model='claude-haiku-5-5',
-        max_tokens=2000,
-        messages=[{"role":"user", "content": prompt + text}],
-        output_format=Invoice,
-    )
-    if r.stop_reason in ("refusal", "max_tokens"):
-        return None, r.stop_reason
-    return r.parsed_output, 0
 
 print(json.dumps(Invoice.model_json_schema(), indent=2, ensure_ascii=True))
 for i, text in enumerate(invoices):
     invoice, _ = extract_parsed(text)
-    print(f"\nHD{i+1}:", invoice)
+    print(f"\nHD{i + 1}:", invoice)
 
 # for i, text in enumerate(invoices):
 #     dem = {"lan_0": 0, "retry": 0, "that_bai": 0}

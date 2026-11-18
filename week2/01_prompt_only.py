@@ -1,6 +1,7 @@
-from dotenv import load_dotenv
-from anthropic import Anthropic
 import json
+
+from anthropic import Anthropic
+from dotenv import load_dotenv
 
 load_dotenv()
 client = Anthropic()
@@ -31,10 +32,10 @@ Hóa đơn:
 ok = 0
 for inv in invoices:
     r = client.messages.create(
-        model='claude-haiku-5-5',
+        model="claude-haiku-5-5",
         max_tokens=2000,
         messages=[{"role": "user", "content": prompt + inv}],
-        output_config={"effort": "low"}
+        output_config={"effort": "low"},
     )
     text = "".join(b.text for b in r.content if b.type == "text")
     try:

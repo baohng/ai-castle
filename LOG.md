@@ -77,3 +77,25 @@
   Matching schema different with the truth. Have to recheck and compare the result.
   Variable `_` used for value not be used.
 - Start next session with: advanced validation/structured output, few shot and zero shot.
+
+### 2026-11-18 -- Week 2, Day 9, Session 2
+- Question: Does adding a few examples to the prompt (few-shot) make the invoice extractor more accurate than zero-shot?
+- Done:
+  Built a test set (CASES): 10 invoices, each with the correct answer for all 5 fields
+  Wrote scoring rules: drop honorifics (Mr., chị), total = after discount/tax (not minus deposit),
+    date = invoice date (not due date), missing year -> None, keep invoice number as-is, currency = 3-letter code
+  Moved Invoice + extract_parsed() into extractor.py, so there is only one schema
+    (module names can't start with a digit; `import` runs the whole file, so keep it definitions only)
+  compare(): checks each field against the answer. Strings are case-sensitive ("vnd" != "VND"), Decimal compares by value
+  Results (3 runs x 10 cases x 5 fields = 150):
+    Zero-shot:                          147/150  (case 8 kept "Mr." every run -> model doesn't know my rule)
+    Few-shot, example keys out of order: 127/150  (customer_name = None in almost every case)
+    Few-shot, example keys in schema order: 149/150
+  Root cause: key order in the examples didn't match the schema, and structured outputs forces schema order.
+    Changing only the key order fixed it (127 -> 149).
+- Learned:
+  Measure on a labeled test set, don't judge by reading a few outputs
+  Few-shot, example keys in schema order: 149/150  (case 8 "Mr." fixed 3/3; new random error: case 7 German "Kunde" -> customer_name None, 1/3 runs)
+  Change one thing at a time; run several times to tell systematic errors from random ones
+  149 vs 147 is not proof yet: the test set is almost saturated, and example 1 was written to fix the "Mr." error
+- Start next session with: rename code to English, add 2-3 unseen hard cases (ambiguous date, mixed currencies), re-measure zero-shot vs few-shot
