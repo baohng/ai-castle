@@ -67,3 +67,13 @@
   Pydantic will auto convert the type, but only in case the convert not cause losing data
   We can use retry strategies to make the model make the output matches with the schema, but not warranty that the output will match the truth.
 - Start next session with: Rebuild structured outputs with messages.parse and compare the error rate between 2 way
+
+### 2026-11-18 -- Week 2, Day 9, Session 1
+- Done:
+  Compare baselien between (prompt + pydantic + retry) and (messages.parse).
+  Structured output create constraint when mode generate token (*constrained decoding*):
+    output always match with the schema shape -> we get rid of retry, saving token and cost
+  Schema send to API != full class Pydantic, still need to check the 'stop_reason' and keep Pydantic.
+  Matching schema different with the truth. Have to recheck and compare the result.
+  Variable `_` used for value not be used.
+- Start next session with: advanced validation/structured output, few shot and zero shot.
