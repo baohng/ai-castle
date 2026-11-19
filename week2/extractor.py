@@ -14,6 +14,21 @@ Chỉ trả về đúng một object JSON, không markdown, không giải thích
 Hóa đơn:
 """
 
+PROMPT_V1 = """
+Trích thông tin hóa đơn dưới đây thành JSON với các trường:
+invoice_number, date, customer_name, total_amount, currency.
+Chỉ trả về đúng một object JSON, không giải thích.
+Hóa đơn:
+"""
+
+PROMPT_V2 = """
+Trích thông tin hóa đơn dưới đây thành JSON với các trường:
+invoice_number, date, customer_name, total_amount, currency.
+Nếu không chắc chắn về một trường thì để null, không đoán. Với date: hóa đơn tiếng Việt viết theo ngày/tháng/năm; hóa đơn khác mà ngày có thể đọc theo hai cách (ví dụ 04/05/2026) hoặc thiếu năm thì date là null.
+Chỉ trả về đúng một object JSON, không giải thích.
+Hóa đơn:
+"""
+
 PROMPT_FEW = """Trích thông tin hóa đơn dưới đây thành JSON với các trường:
 invoice_number, date, customer_name, total_amount, currency.
 Chỉ trả về đúng một object JSON, không markdown, không giải thích. Ouput nên như thế này {"field":"data"}
