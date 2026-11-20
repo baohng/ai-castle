@@ -99,3 +99,43 @@
   Change one thing at a time; run several times to tell systematic errors from random ones
   149 vs 147 is not proof yet: the test set is almost saturated, and example 1 was written to fix the "Mr." error
 - Start next session with: rename code to English, add 2-3 unseen hard cases (ambiguous date, mixed currencies), re-measure zero-shot vs few-shot
+
+## 2026-11-19 Day 10 — Week 2 Session 1
+
+**Question:** Which prompt change actually makes the extractor more accurate, measured on cases the prompt has never seen?
+
+**Done:**
+- Renamed code, labels and log output to English; scoring rules block in English
+- Added 3 unseen cases: US invoice with ambiguous date + "Ms." (11), mixed USD/VND with converted total + "Bà" (12), French invoice + "M." (13). Now 13 cases x 5 fields x 3 runs = 195 fields
+- Cleaned the log: full case labels, `expected:` instead of `result:`
+- Zero-shot 177, few-shot 191, V1 (cleanup) 181, V2 (+ "if unsure, null, don't guess") 173
+
+**Learned:**
+- The old 10 cases were saturated; new unseen cases separated the prompts (zero 33/45 vs few-shot 41/45)
+- Few-shot generalizes: an example with only "Mr." also removed "Ms.", "Bà", "M."
+- A broad prompt rule affects every field: V2 fixed 3 fields but broke 9 (`'$'` instead of `USD`, `invoice_number: None`)
+- Look at errors per field against the previous version, not just the total
+- A contradictory scoring rule punishes the model for following the prompt. When the rules change, re-check every case
+
+**Start next session with:** fix the date rule (case 7 conflicts), then V2b (date-only rule) and V3.
+
+## 2026-11-20 Day 11 — Week 2 Session 1
+
+**Question:** Can rules written in words match few-shot (191/195), and does a narrow date-only rule avoid V2's side effects?
+
+**Done:**
+- Date rule: follow the invoice language's convention (VI/DE/FR day first); English numeric date with both numbers <= 12 -> None; missing year -> None. No answers changed
+- V2b (date-only rule, no general "don't guess"): 183. `'$'` and `invoice_number: None` gone -> the general sentence was the cause
+- V3 (+ "only the person's name, drop honorifics"): 192. Honorifics 0/12, but company customer (case 5) -> None 3/3
+- V3b ("individual or company; drop honorifics for individuals"): 195/195
+- Leak check: the date example in the prompt was case 11's date; replaced with `03/07/2026` -> still 65/65
+- `extract_parsed()` now defaults to `PROMPT_V3B`
+
+**Learned:**
+- 177 -> 195 came from two narrow sentences, each aimed at one field. Both drops (V2, V3) came from wording broader than intended
+- The model follows instructions literally: "person's name" silently excluded companies
+- Prompt examples must not come from the test set, or the score measures memorization
+- A diverse test set catches side effects (the company case from session 4 caught V3)
+- Caveat: the prompt was tuned on these 13 cases, so 195/195 is optimistic; real data needs fresh cases
+
+**Start next session with:** Week 3, write a tool loop in plain Python.

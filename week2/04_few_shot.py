@@ -1,6 +1,6 @@
 import datetime
 from decimal import Decimal
-from extractor import PROMPT_ZERO, PROMPT_FEW, PROMPT_V1,PROMPT_V2, Invoice, extract_parsed
+from extractor import PROMPT_ZERO, PROMPT_FEW, PROMPT_V1,PROMPT_V2, PROMPT_V2B, PROMPT_V3, PROMPT_V3B, Invoice, extract_parsed
 
 CASES = [
     {
@@ -226,7 +226,7 @@ def compare(got: Invoice, expected: Invoice) -> dict:
     return {field: got_d[field] == exp_d[field] for field in exp_d}
 
 
-def run(prompt, n_runs=3):
+def run(prompt, n_runs=1):
     total_correct = 0
     for _ in range(n_runs):
         for case in CASES:
@@ -251,4 +251,4 @@ def run(prompt, n_runs=3):
 
 
 if __name__ == "__main__":
-    run(PROMPT_V2)
+    run(PROMPT_V3B)

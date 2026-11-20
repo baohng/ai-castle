@@ -29,6 +29,32 @@ Chỉ trả về đúng một object JSON, không giải thích.
 Hóa đơn:
 """
 
+PROMPT_V2B = """
+Trích thông tin hóa đơn dưới đây thành JSON với các trường:
+invoice_number, date, customer_name, total_amount, currency.
+Với date: đọc ngày/tháng theo quy ước của ngôn ngữ hóa đơn (tiếng Việt, Đức, Pháp: ngày trước tháng). Hóa đơn tiếng Anh mà ngày viết bằng số có thể đọc theo hai cách (ví dụ 04/05/2026) thì date là null. Thiếu năm thì date là null.
+Chỉ trả về đúng một object JSON, không giải thích.
+Hóa đơn:
+"""
+
+PROMPT_V3 = """
+Trích thông tin hóa đơn dưới đây thành JSON với các trường:
+invoice_number, date, customer_name, total_amount, currency.
+Với date: đọc ngày/tháng theo quy ước của ngôn ngữ hóa đơn (tiếng Việt, Đức, Pháp: ngày trước tháng). Hóa đơn tiếng Anh mà ngày viết bằng số có thể đọc theo hai cách (ví dụ 04/05/2026) thì date là null. Thiếu năm thì date là null.
+Với customer_name: chỉ ghi tên người, bỏ danh xưng hoặc kính ngữ đứng trước tên (ví dụ: anh, ông, Mrs., Dr., Herr).
+Chỉ trả về đúng một object JSON, không giải thích.
+Hóa đơn:
+"""
+
+PROMPT_V3B = """
+Trích thông tin hóa đơn dưới đây thành JSON với các trường:
+invoice_number, date, customer_name, total_amount, currency.
+Với date: đọc ngày/tháng theo quy ước của ngôn ngữ hóa đơn (tiếng Việt, Đức, Pháp: ngày trước tháng). Hóa đơn tiếng Anh mà ngày viết bằng số có thể đọc theo hai cách (ví dụ 03/07/2026) thì date là null. Thiếu năm thì date là null.
+Với customer_name: tên khách hàng (cá nhân hoặc công ty); nếu là cá nhân thì bỏ danh xưng hoặc kính ngữ đứng trước tên (ví dụ: anh, ông, Mrs., Dr., Herr).
+Chỉ trả về đúng một object JSON, không giải thích.
+Hóa đơn:
+"""
+
 PROMPT_FEW = """Trích thông tin hóa đơn dưới đây thành JSON với các trường:
 invoice_number, date, customer_name, total_amount, currency.
 Chỉ trả về đúng một object JSON, không markdown, không giải thích. Ouput nên như thế này {"field":"data"}
@@ -62,7 +88,7 @@ class Invoice(BaseModel):
     currency: str
 
 
-def extract_parsed(text, prompt=PROMPT_ZERO):
+def extract_parsed(text, prompt=PROMPT_V3B):
     r = client.messages.parse(
         model="claude-haiku-5-5",
         max_tokens=2000,
