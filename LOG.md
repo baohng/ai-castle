@@ -139,3 +139,21 @@
 - Caveat: the prompt was tuned on these 13 cases, so 195/195 is optimistic; real data needs fresh cases
 
 **Start next session with:** Week 3, write a tool loop in plain Python.
+
+## Day 12 (2026-11-20, evening) — Week 3, session 1: tool loop in plain Python
+
+**Question:** When the model "calls a tool", who actually runs the code, and what must the loop do?
+
+**Done:**
+- `week3/01_tool_loop.py`: defined `get_invoice` tool; saw response = 1 `tool_use` block (`id`, `name`, `input` already a dict), `stop_reason: tool_use`, no thinking block (adaptive thinking skipped an easy request)
+- Wrote `INVOICES` + `get_invoice()`; sent back `r.content` unchanged + `tool_result` with matching `tool_use_id` → `end_turn`, "2.750.000 VND" (2 API calls)
+- `week3/02_tool_loop_while.py`: `while` loop with `MAX_CALLS = 5`; "HD-001 + HD-002" → 2 parallel `tool_use` blocks in call 1, `end_turn` in call 2, correct 4.250.000 VND
+- Forgot `ensure_ascii=False` once → `\u` escapes in tool result (model still read it, but more tokens, unreadable log)
+
+**Learned:**
+- The model never runs code; it returns a structured request. My code does the work and decides permissions.
+- `stop_reason` drives the loop: `tool_use` → continue, anything else → stop. Always keep a max-calls brake.
+- One `tool_result` per `tool_use`, all in one `user` message; append the assistant turn unchanged.
+- The model did the sum itself — for money, prefer computing in code.
+
+**Start next session with:** ask for `HD-999` (not found, try `is_error: true`); add `convert_currency` to force sequential tool calls.
