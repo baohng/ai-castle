@@ -157,3 +157,15 @@
 - The model did the sum itself — for money, prefer computing in code.
 
 **Start next session with:** ask for `HD-999` (not found, try `is_error: true`); add `convert_currency` to force sequential tool calls.
+
+## Day 13 — 2026-11-23 (Week 3, session 2)
+**Question:** When a tool fails, or a later call depends on an earlier result, does the loop still work?
+**Done:**
+- `week3/03_tool_error.py`: HD-999 → tool returned `"null"`, model inferred "not found" (2 calls)
+- Tool raises `ValueError`, loop catches it and sends `is_error: true` with the message (2 calls, same answer)
+- Added `convert_currency` + `TOOLS` dict dispatch; "HD-002 in USD?" → get_invoice → convert_currency → 110 USD (3 calls)
+**Learned:**
+- The model only sees `tool_result`, never my `print` output; report errors explicitly
+- Parallel when calls are independent, sequential when one needs another's output; each extra round = one more API call
+- Same `while` loop handles both; new tool = function + schema + one dict entry
+**Start next session with:** `tool_choice` (auto / any / named) and `strict: true`; optional warm-up: ask for JPY (not in enum)
