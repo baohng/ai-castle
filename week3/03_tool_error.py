@@ -69,7 +69,7 @@ TOOLS = {
 }
 
 MAX_CALLS = 5
-messsages = [{"role": "user", "content":"Hóa đơn HD-002 bằng bao nhiêu USD?"}]
+messsages = [{"role": "user", "content":"Hóa đơn HD-002 bằng bao nhiêu yên Nhật?"}]
 
 calls = 0
 while calls < MAX_CALLS:

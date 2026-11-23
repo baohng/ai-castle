@@ -158,7 +158,7 @@
 
 **Start next session with:** ask for `HD-999` (not found, try `is_error: true`); add `convert_currency` to force sequential tool calls.
 
-## Day 13 — 2026-11-23 (Week 3, session 2)
+## Day 13 — 2026-11-23 (Week 3, session 1)
 **Question:** When a tool fails, or a later call depends on an earlier result, does the loop still work?
 **Done:**
 - `week3/03_tool_error.py`: HD-999 → tool returned `"null"`, model inferred "not found" (2 calls)
@@ -169,3 +169,18 @@
 - Parallel when calls are independent, sequential when one needs another's output; each extra round = one more API call
 - Same `while` loop handles both; new tool = function + schema + one dict entry
 **Start next session with:** `tool_choice` (auto / any / named) and `strict: true`; optional warm-up: ask for JPY (not in enum)
+
+## Day 13b — 2026-11-23 (Week 3, session 2)
+**Question:** What do we gain and lose by forcing tool calls (`tool_choice`) or forcing valid input (`strict`)?
+**Done:**
+- `week3/04_tool_choice.py`: JPY warm-up → model respected `enum` without strict (2 calls, no made-up rate)
+- `any` on every turn: "Xin chào" → `<UNKNOWN>` then missing `invoice_number` → TypeError crash; HD-002 → loops to MAX_CALLS, no answer
+- `strict: true` + `additionalProperties: false`: 0/5 bad inputs (was 1/2), still `<UNKNOWN>`
+- Named tool on every turn: model added `convert_currency` in parallel, still no answer
+- Force only the first call: HD-002 → 3 calls, 110 USD; "Xin chào" → 2 calls, thinking block, model apologized for the placeholder call
+**Learned:**
+- `tool_choice` applies to every request it's sent with → in a loop, force only the first call
+- Forced with nothing to do → placeholder calls; never force write tools
+- `strict` guarantees shape, not meaning; named tool = "must call", not "only call"
+- Loop gaps for Week 4: only catches ValueError; silent when MAX_CALLS is hit
+**Start next session with:** find the SDK tool runner in docs, rewrite get_invoice + convert_currency with it, compare against 3 baseline questions
