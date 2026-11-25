@@ -184,3 +184,9 @@
 - `strict` guarantees shape, not meaning; named tool = "must call", not "only call"
 - Loop gaps for Week 4: only catches ValueError; silent when MAX_CALLS is hit
 **Start next session with:** find the SDK tool runner in docs, rewrite get_invoice + convert_currency with it, compare against 3 baseline questions
+
+## Day 14 — 2026-11-25 (Week 3, session 4)
+- Question: What does the SDK tool runner do for me, and what does it hide?
+- Done: `week3/05_tool_runner.py` with `@beta_tool`; matched all 3 baselines (3/2/1 calls, 110 USD); `week3/COMPARISON.md`
+- Learned: runner validates input + catches all exceptions (fixes my TypeError hole); no default `max_iterations`; silent empty answer when the limit is hit; print the schema to see what the model reads
+- Start next session with: Week 4 session 1 — Streamlit chat skeleton (no tools): `st.chat_input`, history in `st.session_state`, streaming
