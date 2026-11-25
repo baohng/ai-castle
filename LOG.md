@@ -190,3 +190,9 @@
 - Done: `week3/05_tool_runner.py` with `@beta_tool`; matched all 3 baselines (3/2/1 calls, 110 USD); `week3/COMPARISON.md`
 - Learned: runner validates input + catches all exceptions (fixes my TypeError hole); no default `max_iterations`; silent empty answer when the limit is hit; print the schema to see what the model reads
 - Start next session with: Week 4 session 1 — Streamlit chat skeleton (no tools): `st.chat_input`, history in `st.session_state`, streaming
+
+## Day 14b — 2026-11-25 (Week 4, session 1, steps 0–3 of 4)
+- Question: Where does a web chat keep its history between sends, and how do we stream the reply?
+- Done: streamlit 1.67.0; `week4/01_chat_echo.py` (plain list vs `st.session_state`); `week4/02_chat_claude.py` (Claude, full history each call)
+- Learned: Streamlit reruns the whole file on every interaction; `st.session_state` is per browser session (lost on reload, not a DB); the bot's "memory" is just the `messages` list I resend (sending 1 → 3 → 1 after reload)
+- Start next session with: step 4 — streaming with `st.write_stream` (copy 02 → `03_chat_stream.py`)
