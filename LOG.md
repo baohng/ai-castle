@@ -196,3 +196,11 @@
 - Done: streamlit 1.67.0; `week4/01_chat_echo.py` (plain list vs `st.session_state`); `week4/02_chat_claude.py` (Claude, full history each call)
 - Learned: Streamlit reruns the whole file on every interaction; `st.session_state` is per browser session (lost on reload, not a DB); the bot's "memory" is just the `messages` list I resend (sending 1 → 3 → 1 after reload)
 - Start next session with: step 4 — streaming with `st.write_stream` (copy 02 → `03_chat_stream.py`)
+
+## Day 15 – 2026-11-26 (Week 4, session 1)
+- Question: how do we make the reply appear gradually?
+- Learned generators: `yield`, lazy, single-use (`list(gen)` twice -> `[]`).
+- `03_stream_fake.py`: `st.write_stream` returns the joined `str`; code below it waits until the stream ends.
+- `04_chat_stream.py`: `client.messages.stream(...)` + `st.write_stream(stream.text_stream)`; reply lengths 71 and 15, history still `sending 1 -> 3`, Claude remembers the name.
+- Predictions: me 12.5/16.
+- Next: session 2, add tools to the chatbot.
