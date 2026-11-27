@@ -1,0 +1,47 @@
+from tools import TOOL_SCHEMAS
+import streamlit as st
+from dotenv import load_dotenv
+from anthropic import Anthropic
+
+load_dotenv()
+client = Anthropic()
+
+print("--- script runs from the top")
+st.title("Chat with Claude")
+
+if "api_messages" not in st.session_state:
+    print("     (creating new empty lists)")
+    st.session_state.api_messages = []
+    st.session_state.chat_log = []
+api_messages = st.session_state.api_messages
+chat_log = st.session_state.chat_log
+
+for entry in chat_log:
+    with st.chat_message(entry["role"]):
+        st.markdown(entry["text"])
+
+if prompt := st.chat_input("Type a message"):
+    api_messages.append({"role": "user", "content": prompt})
+    chat_log.append({"role": "user", "text": prompt})
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    print(f"    sending {len(api_messages)} to Claude")
+    with st.chat_message("assistant"):
+        with client.messages.stream(
+            model = 'claude-haiku-5-5',
+            max_tokens = 2000,
+            tools = TOOL_SCHEMAS,
+            messages = api_messages
+        ) as stream:
+            reply = st.write_stream(stream.text_stream)
+            final = stream.get_final_message()
+
+    api_messages.append({"role": "assistant", "content": final.content})
+    text = "".join(b.text for b in final.content if b.type == "text")
+    chat_log.append({"role": "assistant", "text": text})
+    print(f"  write_stream returned: {reply!r}")
+    print(f"    saved blocks: {[b.type for b in final.content]}")
+    print(f"    stop_reason: {final.stop_reason}")
+
+st.caption(f"{len(api_messages)} API messages, {len(chat_log)} on screen")

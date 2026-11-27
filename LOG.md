@@ -204,3 +204,15 @@
 - `04_chat_stream.py`: `client.messages.stream(...)` + `st.write_stream(stream.text_stream)`; reply lengths 71 and 15, history still `sending 1 -> 3`, Claude remembers the name.
 - Predictions: me 12.5/16.
 - Next: session 2, add tools to the chatbot.
+
+## Day 16 – 2026-11-27 (Week 4, session 2: tools in the chat page)
+- Question: what changes in history and streaming once the chatbot has tools?
+- Two lists: `api_messages` (full blocks, sent to API) vs `chat_log` (text, drawn on page).
+  HD-002 adds 6 API messages but 2 on screen; API grows by 2 x calls, screen by 2.
+- Tools without a loop: stop_reason `tool_use`, empty bubble, next message -> 400
+  (`tool_use` without `tool_result`), whole session broken.
+- `text_stream` is text only: tool-only turn -> `write_stream` returns ''. Blocks come from `get_final_message()`.
+- Loop results: HD-002 110 USD (3 calls), HD-001 60 USD (3 calls, kept USD context), HD-999 2 calls with is_error.
+- `st.status` shows tool runs, but boxes vanish on rerun: anything not in `chat_log` is not redrawn.
+- Predictions: me 13/18.
+- Next: store tool info in `chat_log` so boxes survive reruns; then session 3 (error handling).
