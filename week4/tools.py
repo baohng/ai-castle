@@ -7,6 +7,8 @@ INVOICES = {
 }
 VND_PER_UNIT = {"USD": 25000, "EUR": 27500}
 
+BROKEN_TOOL = None
+
 def get_invoice(invoice_id: str) -> dict:
     invoice = INVOICES.get(invoice_id)
     if invoice is None:
@@ -54,10 +56,16 @@ def run_tools(content):
             continue
         print(f"    tool running: {block.name} ({block.input})")
         try:
+            if block.name == BROKEN_TOOL:
+                raise TypeError(f"drill: tool crashed unexpectedly")
             output = json.dumps(TOOLS[block.name](**block.input), ensure_ascii = False)
             is_error = False
         except ValueError as e:
             output = str(e)
+            is_error = True
+        except Exception as e:
+            print(f"    tool crashed: {e!r}")
+            output = f"Tool {block.name} failed unexpectedly ({type(e).__name__})"
             is_error = True
         results.append({
             "type": "tool_result",

@@ -205,7 +205,7 @@
 - Predictions: me 12.5/16.
 - Next: session 2, add tools to the chatbot.
 
-## Day 16 – 2026-11-27 (Week 4, session 2: tools in the chat page)
+## Day 17 – 2026-11-27 (Week 4, session 2: tools in the chat page)
 - Question: what changes in history and streaming once the chatbot has tools?
 - Two lists: `api_messages` (full blocks, sent to API) vs `chat_log` (text, drawn on page).
   HD-002 adds 6 API messages but 2 on screen; API grows by 2 x calls, screen by 2.
@@ -216,3 +216,22 @@
 - `st.status` shows tool runs, but boxes vanish on rerun: anything not in `chat_log` is not redrawn.
 - Predictions: me 13/18.
 - Next: store tool info in `chat_log` so boxes survive reruns; then session 3 (error handling).
+
+## Day 18 — Sat 28/11/2026 (Week 4, session 3: error handling)
+
+**Done:** tool boxes kept in `chat_log` (`09`); error handling with fault drills (`10_chat_errors.py`, `tools.py`).
+
+| Drill | Before | After |
+| --- | --- | --- |
+| API fails mid-loop | Traceback; next "Xin chào" → model continues old HD-002 task | Short error, API log rolled back to 0 |
+| Out of `MAX_CALLS` | Empty bubble | Warning, log rolled back |
+| Tool raises `TypeError` | Every later question → 400 | Error box, model retries once, answers |
+| `max_tokens` too small | Empty bubble | Warning (only `thinking`, no text) |
+
+**Learned:**
+- Silent failure > loud failure in danger: leftover `tool_result` made the model answer an old question.
+- Rollback: `checkpoint = len(api_messages)` before appending the question → `del api_messages[checkpoint:]`.
+- Rollback only fixes caught errors → `run_tools()` must catch every exception.
+- Bug: `checkpoint` inside the loop — caught because caption showed 3, not 0.
+
+**Next:** reset drill constants; handle empty reply; session 4 = token & cost logging.
