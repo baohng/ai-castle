@@ -235,3 +235,11 @@
 - Bug: `checkpoint` inside the loop — caught because caption showed 3, not 0.
 
 **Next:** reset drill constants; handle empty reply; session 4 = token & cost logging.
+
+## Day 19 — 2026-11-30 (Week 4, session 4: tokens, cost, effort)
+
+- Built: per-question token/cost caption (`week4/usage.py`, saved in `chat_log`), effort benchmark script (`week4/11_effort_compare.py`), app now runs `effort="low"`.
+- Numbers: "Xin chào" ≈ 553 in / ~100 out ≈ $0.00011; HD-002 → USD 3 calls ≈ $0.00037. ~544 input tokens per call are tool schemas. Input ≈ 2/3 of cost.
+- Effort (3 questions × 3 levels × 2 runs): same accuracy (6/6 correct 83.33%), high +12% cost and more variance → chose low.
+- Learned: every output token is paid again as input in later calls; rollback clears the history, not the bill; one run is not enough to compare configs.
+- Next: session 4b — add 1–2 real tools (SQLite / live exchange rate) + fix small gaps.

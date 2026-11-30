@@ -1,4 +1,5 @@
 from tools import TOOL_SCHEMAS, run_tools
+from usage import summarize
 import streamlit as st
 from dotenv import load_dotenv
 from anthropic import Anthropic, APIError
@@ -9,6 +10,7 @@ client = Anthropic()
 MAX_CALLS = 5
 FAIL_ON_CALL = 0
 MAX_TOKENS = 2000
+EFFORT = "low"
 
 print("--- script runs from the top")
 st.title("Chat with Claude")
@@ -26,10 +28,11 @@ for entry in st.session_state.chat_log:
             with st.status(box["label"], state=box["state"], expanded=False):
                 st.write(box["results"])
         st.markdown(entry["text"])
+        if "cost" in entry:
+            st.caption(entry["cost"])
 
 if prompt := st.chat_input("Type a message"):
     checkpoint = len(api_messages)
-    print(f"    checkpoint: {checkpoint}")
     api_messages.append({"role": "user", "content": prompt})
     chat_log.append({"role": "user", "text": prompt})
     with st.chat_message("user"):
@@ -38,6 +41,7 @@ if prompt := st.chat_input("Type a message"):
     texts = []
     boxes = []
     calls = 0
+    usages = []
     with st.chat_message("assistant"):
         try:
             while calls < MAX_CALLS:
@@ -48,7 +52,10 @@ if prompt := st.chat_input("Type a message"):
                     model = model,
                     max_tokens = MAX_TOKENS,
                     tools = TOOL_SCHEMAS,
-                    messages = api_messages
+                    messages = api_messages,
+                    output_config = {
+                        "effort": EFFORT
+                    },
                 ) as stream:
                     st.write_stream(stream.text_stream)
                     final = stream.get_final_message()
@@ -57,6 +64,8 @@ if prompt := st.chat_input("Type a message"):
                 texts += [b.text for b in final.content if b.type == "text"]
                 print(f"    saved blocks: {[b.type for b in final.content]}")
                 print(f"    stop_reason: {final.stop_reason}")
+                print(f"    usage: {final.usage}")
+                usages.append(final.usage)
                 if final.stop_reason == "end_turn":
                     break
                 if final.stop_reason != "tool_use":
@@ -82,15 +91,17 @@ if prompt := st.chat_input("Type a message"):
             else:
                 print(f"    hit MAX_CALLS ({MAX_CALLS})")
                 del api_messages[checkpoint:]
-                texts = ["Sorry, this question need to many steps. Please try a simpler question."]
+                texts = ["Sorry, this question needed too many steps. Please try a simpler question."]
                 st.warning(texts[0])
         except APIError as e:
             print(f"    API error: {e!r}")
             del api_messages[checkpoint:]
             texts = ["Sorry, something went wrong. Please send your question again."]
             st.error(texts[0])
+        cost_line = summarize(usages)
+        st.caption(cost_line)
 
-    chat_log.append({"role": "assistant", "text": "\n\n".join(texts), "boxes": boxes})
+    chat_log.append({"role": "assistant", "text": "\n\n".join(texts), "boxes": boxes, "cost": cost_line})
     print(f"  total calls: {calls}")
 
 st.caption(f"{len(api_messages)} API messages, {len(chat_log)} on screen")
