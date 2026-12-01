@@ -1,20 +1,41 @@
 """Invoice tools for the chatbot (same logic as week3/03_tool_error.py)."""
 import json
+import sqlite3
+from pathlib import Path
 
-INVOICES = {
-    "HD-001": {"customer_name": "Nguyễn Văn An", "date": "2026-11-03", "total_vnd": 1500000},
-    "HD-002": {"customer_name": "Trần Thị Bích", "date": "2026-11-12", "total_vnd": 2750000},
-}
+DB_PATH = Path(__file__).parent / "invoices.db"
+
 VND_PER_UNIT = {"USD": 25000, "EUR": 27500}
 
 BROKEN_TOOL = None
 
-def get_invoice(invoice_id: str) -> dict:
-    invoice = INVOICES.get(invoice_id)
-    if invoice is None:
-        raise ValueError(f"No such invoice: {invoice_id}")
-    return {"invoice_id": invoice_id, **invoice}
+def query(sql: str, params: tuple =()) -> list[dict]:
+    """Run one SELECT on the invoice db and return the rows as dicts"""
+    conn = sqlite3.connect(f"{DB_PATH.as_uri()}?mode=ro", uri = True)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(sql, params).fetchall()
+    finally:
+        conn.close()
+    return [dict(row) for row in rows]
 
+def get_invoice(invoice_id: str) -> dict:
+    rows = query("SELECT * FROM invoices WHERE invoice_id = ?", (invoice_id,))
+    if not rows:
+        raise ValueError(f"No such invoice: {invoice_id}")
+    return rows[0]
+
+def list_invoices(customer_name: str | None = None, month: str | None = None) -> dict:
+    sql = "SELECT * FROM invoices WHERE 1 = 1"
+    params = []
+    if customer_name:
+        sql += " AND customer_name = ?"
+        params.append(customer_name)
+    if month:
+        sql += " AND date LIKE ?"
+        params.append(f"{month}-%")
+    rows = query(sql + " ORDER BY date", tuple(params))
+    return {"count": len(rows), "invoices": rows}
 
 def convert_currency(amount_vnd: int, to_currency: str) -> dict:
     if to_currency not in VND_PER_UNIT:
@@ -22,7 +43,7 @@ def convert_currency(amount_vnd: int, to_currency: str) -> dict:
     return {"amount": amount_vnd / VND_PER_UNIT[to_currency], "currency": to_currency}
 
 
-TOOLS = {"get_invoice": get_invoice, "convert_currency": convert_currency}
+TOOLS = {"get_invoice": get_invoice, "list_invoices": list_invoices, "convert_currency": convert_currency}
 
 TOOL_SCHEMAS = [
     {
@@ -32,6 +53,18 @@ TOOL_SCHEMAS = [
             "type": "object",
             "properties": {"invoice_id": {"type": "string", "description": "Invoice ID, e.g. HD-001"}},
             "required": ["invoice_id"],
+        },
+    },
+    {
+        "name": "list_invoices",
+        "description": "List invoices, optionally filtered by customer name and/or month. Returns the count and the invoices sorted by date.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "customer_name": {"type": "string", "description": "Exact full customer name as stored on the invoice"},
+                "month": {"type": "string", "description": "Month in YYYY-MM format, e.g. 2026-11"},
+            },
+            "required": [],
         },
     },
     {
@@ -47,6 +80,7 @@ TOOL_SCHEMAS = [
         },
     },
 ]
+assert set(TOOLS) == {s["name"] for s in TOOL_SCHEMAS}, "TOOLS and TOOL_SCHEMAS names differ" 
 
 def run_tools(content):
     """Run every tool_use block in content and return a list of tool_result blocks."""

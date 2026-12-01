@@ -2,3 +2,4 @@
 .env
 uv.*
 *.pyc
+week4/invoices.db

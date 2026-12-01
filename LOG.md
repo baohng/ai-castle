@@ -243,3 +243,20 @@
 - Effort (3 questions × 3 levels × 2 runs): same accuracy (6/6 correct 83.33%), high +12% cost and more variance → chose low.
 - Learned: every output token is paid again as input in later calls; rollback clears the history, not the bill; one run is not enough to compare configs.
 - Next: session 4b — add 1–2 real tools (SQLite / live exchange rate) + fix small gaps.
+
+## Day 20 — 2026-12-01 (Week 4, session 4b day 1: real database, real failures)
+
+- Question: When tools hit real systems (DB, network), what breaks that a fake dict never breaks, and how does the chatbot handle it?
+- Built: closed gaps (empty answer → warning; `thinking_of()`; `except Exception` → rollback + `raise`); `week4/db_setup.py` → `invoices.db` (4 invoices); read-only `query()` (`mode=ro`); `get_invoice` + new `list_invoices` on SQLite; `assert` that TOOLS and TOOL_SCHEMAS names match at import.
+
+| Drill | Before | After |
+| --- | --- | --- |
+| Bug in my code mid-loop (`CRASH_ON_CALL = 1`) | Log ends with `tool_result`; "Xin chào" → model converts HD-002 to USD (2 calls, $0.000297) | Rollback; "Xin chào" sends 1 message, 553 in |
+| DB file missing | `connect` silently creates a 0-byte file; `no such table` | `mode=ro`: no file created; `DELETE` blocked, count still 4 |
+| Schema name ≠ `TOOLS` key | `KeyError` only when the model calls the tool | `AssertionError` at import |
+| SQL typo (`1 = 1AND`) | `unrecognized token` only via the model | Caught by calling the tool directly |
+
+- Numbers: `list_invoices` schema = +157 input tokens on every call ("Xin chào" 553 → 710). November listing: 2 calls, $0.000291, 3 invoices (model summed 5,230,000 itself). "Anh An": `'Anh An'` → 0, `'An'` → 0, model asks for the full name, 3 calls, $0.000536.
+- Learned: real systems fail at the edges (file path, tool names, SQL text, values the model fills in); silent failures (empty file, 0 rows) are the dangerous ones; read-only enforced by the DB beats "my code only SELECTs"; test tools directly before letting the model call them; the model passes the user's words, not DB values; anything sent to the model (even exception names) can reach the user.
+- Predictions: me ~26/37, Claude ~31/37.
+- Next: partial name match returning candidates; live exchange rate (Frankfurter) with timeout.

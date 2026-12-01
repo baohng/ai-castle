@@ -10,6 +10,7 @@ client = Anthropic()
 MAX_CALLS = 5
 FAIL_ON_CALL = 0
 MAX_TOKENS = 2000
+CRASH_ON_CALL = 0
 EFFORT = "low"
 
 print("--- script runs from the top")
@@ -88,6 +89,8 @@ if prompt := st.chat_input("Type a message"):
                     "state": "error" if failed else "complete"
                 })
                 api_messages.append({"role": "user", "content": results})
+                if calls == CRASH_ON_CALL:
+                    raise RuntimeError("drill: bug in our code")
             else:
                 print(f"    hit MAX_CALLS ({MAX_CALLS})")
                 del api_messages[checkpoint:]
@@ -98,6 +101,13 @@ if prompt := st.chat_input("Type a message"):
             del api_messages[checkpoint:]
             texts = ["Sorry, something went wrong. Please send your question again."]
             st.error(texts[0])
+        except Exception:
+            print(f"    unexpected error, rolling back")
+            del api_messages[checkpoint:]
+            raise
+        if not texts:
+            texts = [("No answer this time. Please ask again")]
+            st.warning(texts[0])
         cost_line = summarize(usages)
         st.caption(cost_line)
 

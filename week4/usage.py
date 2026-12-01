@@ -13,11 +13,18 @@ def call_cost(usage):
     output_cost = usage.output_tokens * OUTPUT_PRICE / 1_000_000
     return (input_cost + output_cost) * multiplier
 
+def thinking_of(usage):
+    """Report the thinking token, return 0 when the API did not report them"""
+    details = usage.output_tokens_details
+    if details is None or details.thinking_tokens is None:
+        return 0
+    return details.thinking_tokens
+
 def summarize(usages):
-    """Build a one-libe summary of tokens and cost for one question."""
+    """Build a one-line summary of tokens and cost for one question."""
     input_tokens = sum(u.input_tokens for u in usages)
     output_tokens = sum(u.output_tokens for u in usages)
-    thinking_tokens = sum(u.output_tokens_details.thinking_tokens for u in usages)
+    thinking_tokens = sum(thinking_of(u) for u in usages)
     cost = sum(call_cost(u) for u in usages)
     return (
         f"{len(usages)} call(s): {input_tokens:,} in · "
