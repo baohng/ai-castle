@@ -260,3 +260,24 @@
 - Learned: real systems fail at the edges (file path, tool names, SQL text, values the model fills in); silent failures (empty file, 0 rows) are the dangerous ones; read-only enforced by the DB beats "my code only SELECTs"; test tools directly before letting the model call them; the model passes the user's words, not DB values; anything sent to the model (even exception names) can reach the user.
 - Predictions: me ~26/37, Claude ~31/37.
 - Next: partial name match returning candidates; live exchange rate (Frankfurter) with timeout.
+
+## Day 20 — evening (Week 4, 4b, step 1f: name matching)
+
+**Built:** `list_invoices` partial name match (`LIKE '%' || ? || '%'`); new `customer_name`
+description (drop honorifics, check names, ask on duplicates); HD-005 Trần Quốc An for a duplicate test.
+
+**Numbers** — "Anh An có mấy hóa đơn?"
+| Setup | Calls | Result | Cost |
+|---|---|---|---|
+| Exact match | 3 | asked for full name | $0.000536 |
+| Partial + new description | 2 | 2 invoices | $0.000251 |
+| + second "An" | 2 | split by customer, asked which | $0.000320 |
+
+Direct: 'an' → 2 (case-insensitive, ASCII only), 'van' → 0 (accents matter), 'n' → 4 (over-match).
+
+**Learned**
+- Fix both ends: tool accepts user wording, description tells the model what to pass
+- Right on the first call is cheaper, even with a longer schema
+- Loose matching trades "not found" for "wrong match"; duplicate handling is the model's choice, not code
+
+**Predictions:** me 12/14, Claude 14/14 · **Next:** real exchange rates + timeout

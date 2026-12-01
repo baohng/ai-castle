@@ -9,6 +9,7 @@ INVOICES = [
     ("HD-002", "Trần Thị Bích", "2026-11-12", 2750000),
     ("HD-003", "Nguyễn Văn An", "2026-11-20", 980000),
     ("HD-004", "Lê Minh Châu", "2026-10-28", 4200000),
+    ("HD-005", "Trần Quốc An", "2026-12-01", 650000)
 ]
 
 conn = sqlite3.connect(DB_PATH)

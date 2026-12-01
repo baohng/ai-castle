@@ -29,7 +29,7 @@ def list_invoices(customer_name: str | None = None, month: str | None = None) ->
     sql = "SELECT * FROM invoices WHERE 1 = 1"
     params = []
     if customer_name:
-        sql += " AND customer_name = ?"
+        sql += " AND customer_name LIKE '%' || ? || '%'"
         params.append(customer_name)
     if month:
         sql += " AND date LIKE ?"
@@ -61,7 +61,12 @@ TOOL_SCHEMAS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "customer_name": {"type": "string", "description": "Exact full customer name as stored on the invoice"},
+                "customer_name": {"type": "string", "description": (
+                    "Any part of the customer's name, e.g. only the given name. "
+                    "Leave out honorifics such as Anh, Chị, Ông, Bà. "
+                    "Matching is partial, so check the customer_name of each returned invoice; "
+                    "if different customers match, ask the user which one they mean. "
+                )},
                 "month": {"type": "string", "description": "Month in YYYY-MM format, e.g. 2026-11"},
             },
             "required": [],
