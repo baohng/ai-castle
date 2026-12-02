@@ -281,3 +281,43 @@ Direct: 'an' → 2 (case-insensitive, ASCII only), 'van' → 0 (accents matter),
 - Loose matching trades "not found" for "wrong match"; duplicate handling is the model's choice, not code
 
 **Predictions:** me 12/14, Claude 14/14 · **Next:** real exchange rates + timeout
+
+## Day 21 — 2026-12-02 (Week 4, session 4b part 2: real exchange rates)
+
+**Question:** When a tool calls the network, what can break that a fake dict never does, and how should the chatbot handle it?
+
+### Built
+- `week4/12_rate_probe.py`: probe for Frankfurter (`/v2/rate/usd/vnd`), timed with `time.perf_counter()`, now with `raise_for_status()`.
+- `week4/tools.py`: `fetch_rate()` (httpx, `RATE_TIMEOUT = 5.0`, catches `httpx.HTTPError`, prints the real error, raises `ValueError("Exchange rate service is unavailable right now") from e`); `convert_currency` uses live rates, checks `SUPPORTED_CURRENCIES` before any network call, returns `amount` (rounded to 2), `rate_vnd`, `rate_date`; `FIXED_RATES` switch for tests; `run_tools` prints `tool done in X s`.
+- `week4/11_effort_compare.py`: sets `tools.FIXED_RATES = {"USD": 25000, "EUR": 27500}`; `EFFORTS = ["low"]`.
+
+### Drills
+| Drill | What happened |
+| --- | --- |
+| timeout 0.001 s | `httpx.ConnectTimeout` (wraps `httpcore.ConnectTimeout`), fails in ~0.03 s inside the app |
+| wrong host `.devv` | `httpx.ConnectError` (Errno 8), total 0.098 s, faster than a success |
+| currency `abc` | 422 + error dict, **no exception** (silent) |
+| + `raise_for_status()` | `httpx.HTTPStatusError`, message contains the URL |
+| `JPY` | `ValueError: Unsupported currency`, no network call |
+| timeout in app | model gave no USD number, no error names/URL, said "try again later", still gave 2,750,000 VND; 3 calls, $0.000397 |
+
+### Numbers
+- USD/VND moved 25,896 → 25,920 → 25,934 → 25,935 in one day (date stayed 2026-12-02). EUR/VND 28,267.
+- HD-002: 106.04 USD live vs 110 hard-coded (−3.5%); EUR 97.29 vs 100 (−2.7%).
+- Tool latency: get_invoice 0.002 s, convert_currency 0.243 s (~120×).
+- App HD-002 → USD: 3 calls, 2,758 in / 244 out, $0.000398. Error tool_result 25 tokens vs 50 on success.
+- Fixed rates, low: greet $0.000159 (779 in), usd $0.000404, compare $0.000555 (+53% / +30% / +12% vs 30/11). Compare: 154.55 EUR 2/2, but **83.3%** instead of 83.33%.
+
+### Learned
+- httpx wraps lower-level errors; one `except httpx.HTTPError` covers timeout, connect error and HTTP status errors.
+- 4xx/5xx are not exceptions unless you call `raise_for_status()`.
+- httpx timeouts are per phase (connect/read/write), not a total cap. `httpx.get` builds a new client each call (~30 ms).
+- Send the model a message good enough to advise the user correctly, without internal details. Real error goes to the terminal.
+- `from tools import X; X = ...` only rebinds my own name; `tools.X = ...` changes the module.
+- Live data: fix it in tests, check the real path separately. Model-computed numbers vary in precision → grade with tolerance or compute in code.
+
+### Predictions
+Me 38/45, Claude 40/45. Most of my misses were answering in the wrong form (own range, hedged answers).
+
+### Next
+Session 5: repo cleanup (.gitignore, uv.lock, .python-version), app folder + system prompt + better tool error messages, client timeout/max_retries, deploy, README, make public → Milestone 3.

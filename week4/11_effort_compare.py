@@ -4,9 +4,12 @@ from dotenv import load_dotenv
 from anthropic import Anthropic
 from tools import TOOL_SCHEMAS, run_tools
 from usage import summarize
+import tools
 
 load_dotenv()
 client = Anthropic()
+
+tools.FIXED_RATES = {"USD": 25000, "EUR": 27500}
 
 MAX_CALLS = 5
 
@@ -39,8 +42,9 @@ QUESTIONS = {
                "Hóa đơn nào lớn hơn, và lớn hơn bao nhiêu phần trăm?",
 }
 REPEATS = 2
+EFFORT = ["low"]
 
-for effort in ["low", "medium", "high"]:
+for effort in EFFORT:
     for label, question in QUESTIONS.items():
         for run in range(1, REPEATS + 1):
             usages, text = ask(question, effort)
