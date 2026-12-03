@@ -321,3 +321,4 @@ Me 38/45, Claude 40/45. Most of my misses were answering in the wrong form (own 
 
 ### Next
 Session 5: repo cleanup (.gitignore, uv.lock, .python-version), app folder + system prompt + better tool error messages, client timeout/max_retries, deploy, README, make public → Milestone 3.
+
