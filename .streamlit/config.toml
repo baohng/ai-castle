@@ -1,0 +1,3 @@
+[client]
+# Show a generic message instead of tracebacks; details go to the server log only.
+showErrorDetails = "none"
