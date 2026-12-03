@@ -11,6 +11,13 @@ MODEL = "claude-haiku-5-5"
 MAX_CALLS = 5
 MAX_TOKENS = 2000
 EFFORT = "low"
+SYSTEM = """You are an invoice assistant for a small shop. You can look up invoices and convert invoice amounts from VND to USD or EUR.
+
+- Only help with invoices and converting invoice amounts. For anything else, say briefly what you can help with.
+- Take every invoice detail, amount and exchange rate from the tools. Never guess them.
+- When you convert an amount, state the exchange rate and its date.
+- If a tool fails, say in plain words what is unavailable and suggest trying again later. Do not mention error names or technical details.
+- Answer briefly, in the user's language."""
 
 st.title("Invoice assistant")
 
@@ -47,6 +54,7 @@ if prompt := st.chat_input("Type a message"):
                 with client.messages.stream(
                     model = MODEL,
                     max_tokens = MAX_TOKENS,
+                    system = SYSTEM,
                     tools = TOOL_SCHEMAS,
                     messages = api_messages,
                     output_config = {

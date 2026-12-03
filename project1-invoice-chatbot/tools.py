@@ -12,14 +12,18 @@ RATE_TIMEOUT = 5.0
 FIXED_RATES = None
 SUPPORTED_CURRENCIES = {"USD", "EUR"}
 
-def query(sql: str, params: tuple =()) -> list[dict]:
-    """Run one SELECT on the invoice db and return the rows as dicts"""
-    conn = sqlite3.connect(f"{DB_PATH.as_uri()}?mode=ro", uri = True)
-    conn.row_factory = sqlite3.Row
+def query(sql: str, params: tuple = ()) -> list[dict]:
+    """Run one SELECT on the invoice db and return the rows as dicts."""
     try:
-        rows = conn.execute(sql, params).fetchall()
-    finally:
-        conn.close()
+        conn = sqlite3.connect(f"{DB_PATH.as_uri()}?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+        try:
+            rows = conn.execute(sql, params).fetchall()
+        finally:
+            conn.close()
+    except sqlite3.Error as e:
+        print(f"    invoice db failed: {e!r}")
+        raise ValueError("Invoice database is unavailable right now") from e
     return [dict(row) for row in rows]
 
 def get_invoice(invoice_id: str) -> dict:
@@ -118,9 +122,9 @@ def run_tools(content):
         except ValueError as e:
             output = str(e)
             is_error = True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - last safety net: every tool_use must get a tool_result
             print(f"    tool crashed: {e!r}")
-            output = f"Tool {block.name} failed unexpectedly ({type(e).__name__})"
+            output = f"Tool {block.name} failed because of an internal error"
             is_error = True
         results.append({
             "type": "tool_result",
