@@ -1,5 +1,16 @@
-.venv
+# secrets
 .env
-uv.*
+
+# Python
+.venv/
+__pycache__/
 *.pyc
+
+# tools, editors, OS
+.ruff_cache/
+.vscode/
+.ipynb_checkpoints/
+.DS_Store
+
+# local data (rebuilt by week4/db_setup.py)
 week4/invoices.db
