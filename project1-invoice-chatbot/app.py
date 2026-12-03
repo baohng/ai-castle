@@ -5,7 +5,7 @@ from tools import TOOL_SCHEMAS, run_tools
 from usage import summarize
 
 load_dotenv()
-client = Anthropic()
+client = Anthropic(timeout=20.0, max_retries=1)
 
 MODEL = "claude-haiku-5-5"
 MAX_CALLS = 5
