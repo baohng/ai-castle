@@ -322,3 +322,37 @@ Me 38/45, Claude 40/45. Most of my misses were answering in the wrong form (own 
 ### Next
 Session 5: repo cleanup (.gitignore, uv.lock, .python-version), app folder + system prompt + better tool error messages, client timeout/max_retries, deploy, README, make public → Milestone 3.
 
+## Day 23 — 2026-12-04 (FDE mock 1 + Week 5, session 1: embeddings with Voyage)
+
+### Built
+- Morning: FDE mock discovery #1 → `fde/mock-1.md` (inbound invoices, accounting lead "chị Hạnh"). ~10/14.
+- Afternoon: `week5/vec.py` (`embed`, `length`, `cosine` by hand), `01_embed_one.py`, `02_cosine.py`, `03_similarity_table.py`, `04_query_vs_document.py`.
+
+### Numbers
+- voyage-4-lite: 1024 dims, normalized (length ≈ 1 → dot ≈ cosine). First values ~±0.03.
+- Tokens: "Hóa đơn HD-002 của anh Nguyễn Văn An" = 12; 7 short sentences = 45. The input_type prefix is NOT billed (7 tokens in both query and document mode).
+- Almost deterministic: 2 runs identical in step 1, differed at the 8th decimal in step 2 → store vectors, never compare with `==`.
+- Document mode, unrelated baseline ~0.50–0.52.
+  - with/without diacritics 0.882 (top)
+  - same template, other person 0.824 > same person, other words 0.787
+  - question vs statement about An 0.604
+  - 'van' vs An / Binh: 0.640 / 0.629
+- Query mode: every score drops 0.19–0.48, but ranking gets fixed: off-topic falls below other invoices. Gap An − weather 0.028 → 0.263; 'van' An − Binh 0.011 → 0.066.
+- Free tier without payment method: 3 RPM / 10K TPM → RateLimitError on the 4th call.
+
+### Bugs caught by known answers
+- `length(a) + length(b)` instead of `*` → cosine(a, a) = 0.5; cosine(a, b) = 0.26 looked plausible.
+- `for score, i, i in pairs` → wrong labels; impossible "S6 | S6" gave it away. Loop variables survive after the loop.
+
+### Learned
+- Test a new metric on cases with a known answer first.
+- Cosine scores are relative: compare ranks and gaps, not raw values; the baseline moves with model and input_type.
+- Questions → `query`, corpus → `document`.
+- Embeddings capture sentence shape more than identity. Names/IDs need keyword or SQL search → hybrid (week 6). Embeddings do NOT fix the 'van' case.
+- Mock: ask the backbone questions (time per step, data format, numeric success, budget/deadline) before writing the brief.
+
+### Predictions
+Me 12.5/19, Claude 13/19.
+
+### Next
+Week 5 session 2: a few hundred passages, batch embedding under the rate limit, save vectors to file, `search(q, k)` with hand-written cosine, 5–10 questions with known answers, pandas basics.
