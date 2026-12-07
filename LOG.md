@@ -356,3 +356,32 @@ Me 12.5/19, Claude 13/19.
 
 ### Next
 Week 5 session 2: a few hundred passages, batch embedding under the rate limit, save vectors to file, `search(q, k)` with hand-written cosine, 5–10 questions with known answers, pandas basics.
+
+## Day 24 — 2026-12-07 (Week 5, session 2: brute-force search over Streamlit docs)
+
+**Built**
+- Corpus switch: Vietnamese e-invoice decrees (123/2020 + 70/2025 expired 2026-07-01, replaced by 254/2026) → Streamlit docs (`streamlit/docs`, Apache-2.0, commit af1f79c). Cloned into `data/` (git-ignored).
+- `week5/docs.py`: load 132 pages (concepts, deploy, get-started), strip front matter, split on `## ` → 589 chunks.
+- `08_embed_chunks.py`: one Voyage batch → `data/chunks.json` (with a guard against re-embedding).
+- `search.py`: `score_all()` + `search(q, k)` with hand-written cosine; `10_rank_table.py` with pandas.
+- `questions.py`: 8 fixed questions (7 with gold `path#section`, 1 with no answer); `12_eval.py` with an assert that every gold id exists.
+- `13_timing.py`: network vs compute.
+
+**Numbers**
+- 1,052,046 chars → 999,765 after front matter; 589 chunks (largest 28,580 chars, smallest 20, 34 under 200).
+- Embedding the corpus: 222,912 tokens (~$0.0045), 4.3 s, 14.5 MB JSON.
+- Per query: 416 ms embed call + 53 ms cosine over 589 chunks (~9 s extrapolated to 100k chunks).
+- hit@5 7/7, hit@1 1/7, MRR 0.49. "Keep a variable between reruns": the page that literally answers it ranked #19.
+- No-answer question top score 0.320 > lowest answerable question 0.319 → a cosine threshold cannot say "I don't know".
+
+**Learned**
+- Define the gold answers before measuring; several chunks can be correct; freeze the exact question text (a typo moved every score by ~0.012 and reordered close ranks).
+- Vocabulary mismatch: users ask in their words, docs answer in theirs; chunks that repeat the query's words outrank the chunk that actually answers.
+- Retrieval always returns k results; "not found" has to be decided later by the model.
+- Check that live data (laws, docs) is still current before building on it.
+
+**Predictions**: me 19/20, Claude 8/19.
+
+**Python / tools**: `Path.rglob`, `split(sep, maxsplit)`, `enumerate(start=1)`, `json.dumps/loads`, `SystemExit`, `sys.argv`; pandas `DataFrame`, `sort_values`, `reset_index`, `head`, boolean filters, `notna().sum()`; `git clone --depth 1`, `printf >>` for files without a trailing newline.
+
+**Next**: Week 5 session 3 — Postgres + pgvector, load `chunks.json`, rerun the same 8 questions, compare ranks, time and storage.
