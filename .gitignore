@@ -14,3 +14,5 @@ __pycache__/
 
 # local data (rebuilt by week4/db_setup.py)
 week4/invoices.db
+# Third-party corpora and generated vectors (re-download, do not commit)
+data/
