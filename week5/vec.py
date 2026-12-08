@@ -22,4 +22,7 @@ def cosine(a: list[float], b: list[float]) -> float:
     dot = sum(x * y for x, y in zip(a,b))
     return dot / (length(a) * length(b))
 
+def dot(a: list[float], b: list[float]) -> float:
+    """Dot product. Equals cosine when both vector have length 1 (Voyage vectors do)."""
+    return sum(x * y for x, y in zip(a, b))
 

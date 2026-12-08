@@ -385,3 +385,33 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Python / tools**: `Path.rglob`, `split(sep, maxsplit)`, `enumerate(start=1)`, `json.dumps/loads`, `SystemExit`, `sys.argv`; pandas `DataFrame`, `sort_values`, `reset_index`, `head`, boolean filters, `notna().sum()`; `git clone --depth 1`, `printf >>` for files without a trailing newline.
 
 **Next**: Week 5 session 3 — Postgres + pgvector, load `chunks.json`, rerun the same 8 questions, compare ranks, time and storage.
+
+## Day 25 — 2026-12-08 (Week 5, session 3: Postgres + pgvector)
+
+**Built**
+- `chunks` table: id (= position in chunks.json), path, section, title, text, `embedding vector(1024)`, UNIQUE (path, section).
+- `16_pg_load.py`: load 589 rows from chunks.json (no re-embedding) with `executemany`; `Vector(...)` wrapper because `register_vector` only adapts `Vector` and numpy arrays.
+- `pg_search.py`: `nearest(q, k)` → (1 - cosine distance, id), same shape as `score_all`.
+- `17`/`18`: compare Postgres vs hand-written cosine with ONE shared query vector; `19`: timing; `20`: dot vs cosine.
+
+**Numbers**
+- Load: 0.06 s for 589 rows (pipeline mode). Second load → UniqueViolation on chunks_pkey, rolled back, still 589.
+- Storage: heap 584 kB + TOAST 3472 kB + indexes 112 kB = 4168 kB vs 14.5 MB JSON. Vector = 4100 bytes (float32, not compressed); text compressed 1698 → 1140 bytes.
+- Same results: 8/8 questions, 40/40 positions identical; max score diff 6.4e-7 (float32). hit@5 7/7, hit@1 1/7, MRR 0.49 — unchanged.
+- Time (same q, avg of 20): Python cosine 30.8 ms, nearest() with new connection 5.9 ms, query on open connection 1.07 ms. Voyage call ~416 ms dominates.
+- EXPLAIN ANALYZE: Seq Scan 589 rows + top-N heapsort. Fresh connection 10.6 ms → warm 4.0 ms → query vector materialized once 2.6 ms (buffer hits 4400 → 2048 ≈ 589 × 4 TOAST reads saved).
+- dot vs cosine: 2.4x faster, same ranks; max |length − 1| = 1.4e-7.
+
+**Learned**
+- Without an index pgvector is exact brute force: same ranks as my own code. Quality comes from embeddings and chunking, not from the database.
+- Compare by rank, not by `==` on scores (float32).
+- Connection setup costs more than the query; reuse connections.
+- A query vector taken from a subquery stays a TOAST pointer and is re-read for every row.
+- Read EXPLAIN ANALYZE on the second run in the same session.
+- dot = cosine only because Voyage vectors are normalized — check after changing models.
+
+**Predictions**: me 21/26, Claude 19/26.
+
+**Python / tools**: transactions with `with psycopg.connect()`, cursor + `executemany`, nested tuple unpacking, `lambda` / passing functions; pandas `1 / col`, `fillna`; psql `\d`, heredoc, `pg_*_size`, `pg_column_size`, TOAST, `EXPLAIN (ANALYZE, BUFFERS)`.
+
+**Next**: Week 5 session 4 — notebook explaining embeddings with my own examples → close Week 5.
