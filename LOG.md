@@ -415,3 +415,26 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Python / tools**: transactions with `with psycopg.connect()`, cursor + `executemany`, nested tuple unpacking, `lambda` / passing functions; pandas `1 / col`, `fillna`; psql `\d`, heredoc, `pg_*_size`, `pg_column_size`, TOAST, `EXPLAIN (ANALYZE, BUFFERS)`.
 
 **Next**: Week 5 session 4 — notebook explaining embeddings with my own examples → close Week 5.
+
+## Day 26 — 2026-12-09 (Week 5, session 4: notebook — Week 5 closed)
+
+**Built**
+- `week5/embedding_explained.ipynb`: 7 sections, each = one evidence cell + one conclusion (vector shape → 7×7 similarity matrix → query vs document → 589 real chunks → 8-question eval in both modes → Postgres + `%timeit` → what I would tell a client). No corpus re-embedding (~20 Voyage calls, ~250 tokens per Run All).
+
+**Numbers**
+- 7 Vietnamese words → 7 Voyage tokens. Mean |x| = 0.025 vs 1/√1024 = 0.031 (bell shape); 505/1024 negative.
+- 7×7 matrix reproduced 2026-12-04 to 3 decimals (0.882; 0.824 > 0.787). A real question about An (0.604) scores below 'van' (0.640).
+- New experiment, 8 questions: query mode hit@5 7/7, hit@1 1/7, MRR 0.49; document mode 3/7, 0/7, 0.17 — no error, higher scores, ~3× worse ranking.
+- Postgres top-5 = Python top-5, max diff 6.2e-7; 4168 kB vs 14.5 MB; Python 12.7 ms, `nearest()` with new connection 6.4 ms.
+
+**Learned**
+- One question is not evidence: reruns showed document mode as harmless (2→3, 19→25); the full set showed MRR 0.49 → 0.17.
+- `input_type` is configuration, like the model name: report it with every number, check it first in someone else's system.
+- Stored vectors + a near-deterministic model make a notebook reproducible days later.
+- Client answers: short answer + a number first, then the clarifying questions.
+
+**Predictions**: me 16/18, Claude 14/18.
+
+**Python / tools**: nested list comprehension, list of dicts → DataFrame, `.rank()`, `.isin()`, `display()`, `sorted()` vs `.sort()`, `groupby().agg(name=("col", "func"))` (`count` skips NaN); Jupyter `%timeit -n -r`.
+
+**Next**: light session — add 12 questions (8 → 20) with gold answers written before running search; then Week 6 (chunking, BM25, hybrid).
