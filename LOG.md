@@ -438,3 +438,23 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Python / tools**: nested list comprehension, list of dicts → DataFrame, `.rank()`, `.isin()`, `display()`, `sorted()` vs `.sort()`, `groupby().agg(name=("col", "func"))` (`count` skips NaN); Jupyter `%timeit -n -r`.
 
 **Next**: light session — add 12 questions (8 → 20) with gold answers written before running search; then Week 6 (chunking, BM25, hybrid).
+
+## Day 27 — 2026-12-10 (Week 6, session 0: test set 8 → 20)
+
+**Built**
+- `week5/questions.py`: 12 new questions appended (old 8 untouched), each with a `group` key: A vocabulary mismatch (3), B exact names (3), C no answer (2), D Vietnamese (2), E free (2).
+- `week5/21_check_questions.py`: counts questions/groups and lists gold ids missing from the corpus (no Voyage call).
+
+**Numbers**
+- 20 questions: 16 with gold, 4 without. 18 new gold ids (32 total), 0 missing, 0 old lines changed, 0 searches run before gold was fixed.
+- All 4 no-answer questions also have no answer in `api-reference` (checked with grep), so they stay no-answer in Week 6.
+- ~10 minutes per question (reading docs + deciding).
+
+**Learned**
+- Mentioning a name is not answering: S3, `st.download_button`, "Anthropic" appear in chunks that can't do the job — traps for BM25 and embeddings.
+- Gold depends on the corpus: adding `api-reference` means re-checking group B gold.
+- E2/D2 are the same question in English and Vietnamese with the same gold → rank difference = cost of asking in Vietnamese.
+- E1 was meant to need two chunks, but one 16,894-char chunk answers both parts — chunk size hides the design.
+
+**Next**: Week 6 session 1 — baseline recall@5 + MRR on 20 questions (query mode), split by group, compare E2 vs D2.
+
