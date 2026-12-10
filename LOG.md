@@ -458,3 +458,31 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 
 **Next**: Week 6 session 1 — baseline recall@5 + MRR on 20 questions (query mode), split by group, compare E2 vs D2.
 
+## Day 27 (2) — 2026-12-10 (Week 6, session 1: baseline on 20 questions)
+
+**Built**
+- `week6/01_embed_questions.py`: 20 question vectors embedded once (query mode) → `data/question_vectors.json`.
+- `week6/metrics.py` (`first_rank`, `recall_at_k`, `reciprocal_rank`), checked on a toy example in `02_metrics_check.py`.
+- `week6/dense.py` (`QVECS`, `chunk_id`, `dense_top`) + `03_baseline.py` → `week6/results/baseline.csv`, the Week 6 baseline.
+- `week6/04_misses.py`: top-5, full rank and chunk size for questions that missed.
+
+**Numbers** (voyage-4-lite, query mode, 589 `## ` chunks, brute-force dot)
+- 20 questions: 186 tokens; vector file 455,363 bytes (~22 bytes per number).
+- 16 answerable: hit@5 13/16, recall@5 0.583, MRR 0.589. Old 7 questions: same ranks as Week 5, MRR 0.488.
+- recall / MRR by group: base 0.714 / 0.488, A 0.444 / 0.667, B 0.667 / 0.667, D 0.500 / 1.000, E 0.250 / 0.500.
+- E2 vs D2 (English vs Vietnamese): both rank 1, recall 0.5, top_score 0.681 vs 0.682.
+- No-answer top_score: TypeScript 0.526 (above 11/16 answerable), weather 0.250 (lowest).
+- Misses: "chatting" gold rank 7 (ranks 1–2 = same page, other sections); `st.download_button` rank 99 (gold 11,564 chars; rank 1 = 30-char title-only chunk); big CSV ranks 9 and 12 (gold 16,894 and 28,580 chars; top-5 all ≤ 2,722).
+
+**Learned**
+- A typo in the toy gold (`horse_key`) gave plausible numbers and no error; known answers caught it.
+- MRR 0.49 → 0.589 with no system change: the test set changed. Only compare numbers on the same set.
+- recall@5 shows what hit@5 hides (0.583 vs 0.81): multi-gold questions often find one of two.
+- In all 3 misses the gold chunk is longer than the chunks that won: big chunks get diluted, tiny title-only chunks can win.
+- Second, stronger evidence: no cosine threshold for "I don't know".
+
+**Predictions**: me 21/23, Claude 17/23.
+
+**Python / tools**: dict comprehension, set intersection `&`, `df.to_string()`, `agg` `"size"` vs `"count"`, `to_csv` (NaN → empty cell), `list.index()`.
+
+**Next**: Week 6 session 2 — new chunking (fixed-size by characters; sentences with overlap; title prefix), re-embed the corpus, compare with `baseline.csv`. Watch the big-CSV and download_button questions.
