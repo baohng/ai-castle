@@ -486,3 +486,30 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Python / tools**: dict comprehension, set intersection `&`, `df.to_string()`, `agg` `"size"` vs `"count"`, `to_csv` (NaN → empty cell), `list.index()`.
 
 **Next**: Week 6 session 2 — new chunking (fixed-size by characters; sentences with overlap; title prefix), re-embed the corpus, compare with `baseline.csv`. Watch the big-CSV and download_button questions.
+
+## Day 28 — 2026-12-14 (Week 6, session 2: new chunking strategies)
+
+**Built**
+- `week6/chunkers.py`: rule-B `labels()`, `section_spans()`, `fixed_chunks()` (1,000 chars), `sentence_spans()` (regex), `pack()` (whole sentences, 200-char overlap), `sentence_chunks()`.
+- `metrics.py`: `first_rank_multi`, `recall_at_k_multi`, `reciprocal_rank_multi` (chunks carry a list of labels; `assert` rejects plain strings).
+- `09_embed.py <corpus>` (batches of 1,000, document mode), `10_eval.py <corpus>` → `results/fixed.csv`, `results/sentences.csv`; `14_inspect.py` for top-5 + first gold rank.
+- Toy checks with known answers: `05_labels_check`, `07_multi_check`, `12_pack_check`; regression `08_regression` (16/16 identical, 0.583 / 0.589).
+
+**Numbers** (voyage-4-lite, saved question vectors, 16 answerable)
+- `##` baseline: 589 chunks, hit@5 13/16, hit@1 7/16, recall@5 0.583, MRR 0.589.
+- Fixed 1,000: 1,067 chunks, 223,840 tokens (+0.4%), 25.4 MB; hit@5 14/16, hit@1 11/16, recall@5 0.635, MRR 0.755. download_button rank 99 → 1; hide errors 3 → miss.
+- Sentences + 200 overlap: 1,276 chunks, 255,940 tokens (+14%), 30.4 MB; hit@5 11/16, recall@5 0.510, MRR 0.594.
+- Same "Download data" table row: 1,000-char chunk rank 1 (0.469), 7,015-char chunk rank 102 (0.348), 11,564-char section rank 99.
+
+**Learned**
+- Fix the scoring rule before seeing results; rule B guarantees every gold section has at least one labelled chunk.
+- Changing the ruler needs a regression check on old data first.
+- Longer chunks dilute meaning, now measured on identical text.
+- No chunk size fits all: short gold favours heading cuts, long gold favours fixed windows. Regex sentence splitting breaks on markdown tables.
+- Gains for fixed chunks sit on long-gold questions → part may be easier scoring; add page-level scoring.
+
+**Predictions**: me 44/50, Claude 42/50 (I got the direction of sentences+overlap right; Claude didn't).
+
+**Python / tools**: `re` (`compile`, `finditer`, lookbehind), `range` with step, batching, set comprehension, `|=`, `assert not isinstance`, tuple comparison, two-index `while`, functions as values, `sys.argv` with `int()`.
+
+**Next**: Week 6 session 3 — title-prefixed `##` chunks, page-level scoring column (4-row table), then BM25 + `api-reference`.
