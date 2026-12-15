@@ -513,3 +513,28 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Python / tools**: `re` (`compile`, `finditer`, lookbehind), `range` with step, batching, set comprehension, `|=`, `assert not isinstance`, tuple comparison, two-index `while`, functions as values, `sys.argv` with `int()`.
 
 **Next**: Week 6 session 3 — title-prefixed `##` chunks, page-level scoring column (4-row table), then BM25 + `api-reference`.
+
+## Day 29 — 2026-12-15 (Week 6, session 3: title prefix + page-level scoring)
+
+**Built**
+- `chunkers.py`: `titled_chunks()` — same cuts as `split_section`, page title + blank line in front of every chunk.
+- `09_embed.py titled` → `data/titled_chunks.json`; `10_eval.py titled` → `results/titled.csv`.
+- `15_titled_one_page.py` (check text before embedding); `16_page_level.py` (4 corpora × section- and page-level scoring).
+
+**Numbers** (voyage-4-lite, saved question vectors, 16 answerable)
+- Titled: 589 chunks, 226,122 tokens (+3,210, +1.4%, ~5.5 tokens per title).
+- Section level: hit@5 15/16, recall@5 0.740, MRR 0.655 (baseline 0.583 / 0.589; fixed 0.635 / 0.755).
+- hide errors 3 → 1, chatting miss → 5, big CSV miss → 5; download_button still misses.
+- Page level (recall / MRR): titled 1.000 / 0.830, fixed 0.875 / 0.802, baseline 0.854 / 0.734, sentences 0.688 / 0.672.
+
+**Learned**
+- Cheap context (the page title) beat re-chunking, and the gain is clean: same labels as baseline.
+- The scoring ruler can flip rankings: fixed wins MRR by section, titled wins by page. Section vs page is a product question.
+- Chunk #0 now repeats the title when `# ` equals the title; decided to keep it before seeing results.
+- 1.000 recall on 16 questions is fragile: one flip = 0.94.
+
+**Predictions**: me 10/11, Claude 11/11 (my recall guess 0.70 was closer than Claude's 0.60).
+
+**Python / tools**: generator expression inside `sorted()`; reusing old metric functions on a new ruler by changing what goes in (`path` instead of `path#section`).
+
+**Next**: Week 6 session 4 — BM25 on the titled corpus (+ `api-reference`, recheck group B gold). Can keyword search rescue `st.download_button`?

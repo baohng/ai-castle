@@ -2,11 +2,11 @@ import json
 import sys  # NEW
 from pathlib import Path
 
-from chunkers import fixed_chunks, sentence_chunks  # CHANGED: add sentence_chunks
+from chunkers import fixed_chunks, sentence_chunks, titled_chunks  # CHANGED: add titled_chunks
 from docs import load_pages
 from vec import embed
 
-CHUNKERS = {"fixed": fixed_chunks, "sentences": sentence_chunks}  # NEW
+CHUNKERS = {"fixed": fixed_chunks, "sentences": sentence_chunks, "titled": titled_chunks}  # CHANGED
 CORPUS = sys.argv[1]  # NEW: "fixed" or "sentences"
 OUT = Path(__file__).parent.parent / "data" / f"{CORPUS}_chunks.json"  # CHANGED
 BATCH = 1000  # Voyage accepts at most 1,000 texts per request

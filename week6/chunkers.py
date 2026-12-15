@@ -1,4 +1,14 @@
 import re  # NEW
+from docs import split_section  # NEW
+
+def titled_chunks(page: dict) -> list[dict]:  # NEW
+    """Same cuts as the '## ' baseline, but every chunk starts with the page title."""
+    chunks = []
+    for part in split_section(page):
+        chunks.append({"path": page["path"], "title": page["title"],
+                       "sections": [part["section"]],
+                       "text": f"{page['title']}\n\n{part['text']}"})
+    return chunks
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n\s*\n")  # NEW: after . ! ? + spaces, or a blank line
 
