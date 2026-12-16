@@ -538,3 +538,23 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Python / tools**: generator expression inside `sorted()`; reusing old metric functions on a new ruler by changing what goes in (`path` instead of `path#section`).
 
 **Next**: Week 6 session 4 — BM25 on the titled corpus (+ `api-reference`, recheck group B gold). Can keyword search rescue `st.download_button`?
+
+## Day 30 — 2026-12-16 (Week 6, session 4 part 1: BM25 by hand)
+
+**Built**
+- `week6/bm25.py`: `tokenize()` (lowercase, `\w+`) and `build_index()` (per-doc `Counter`, IDF, avg length)
+- `week6/17_tokenize_check.py`, `week6/18_index_check.py`: known-answer checks on toy strings and the real titled corpus
+
+**Numbers**
+- Toy A/B/C for "streamlit download_button": A 5.66 > C 3.13 > B 0.43; C at average length would score 6.24
+- Gold `dashboards.md#6`: 1,237 words, `download_button` x2 (regression match)
+- Titled corpus: 589 chunks, avg 244.2 words; IDF `streamlit` 0.22, `download_button` 4.37
+
+**Learned**
+- IDF belongs to the word, not the chunk; a common word repeated 6 times still scores ~0.4
+- BM25 only matches exact tokens: "save a CSV" scores 0, and `download` != `download_button`
+- `Counter.update(set(tokens))` counts documents, not occurrences
+
+**Predictions**: me 11/11, Claude 10/11
+
+**Next**: Step 3b `score_all()` (regression: gold chunk ≈ 2.70 for "download_button"), then run 16 questions on titled, then inspect misses
