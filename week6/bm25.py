@@ -5,6 +5,9 @@ from collections import Counter
 
 WORD = re.compile(r"\w+")
 
+K1 = 1.5     # How fast repeated words saturate
+B = 0.75    # how strongly long chunks are penalised
+
 def tokenize(text):
     """Lowercase, then keep runs of letters, digits and underscore."""
     return WORD.findall(text.lower())
@@ -23,3 +26,24 @@ def build_index(docs):
         "lens": lens,
         "avg_len": sum(lens) / n
     }
+
+def score_all(index, query):
+    """Return one BM25 score per doc, in the same order as the docs."""
+    words = tokenize(query)
+    scores = []
+    for tf, length in zip(index["tfs"], index["lens"]):
+        norm = K1 * (1 - B + B * length / index["avg_len"])
+        s = 0.0
+        for w in words:
+            if w not in tf:
+                continue
+            s += index["idf"][w] * tf[w] * (K1 + 1) / (tf[w] + norm)
+        scores.append(s)
+    return scores
+
+def explain(index, query, i):  # NEW
+    """Points each query word adds to doc i (only words the doc contains)."""
+    tf = index["tfs"][i]
+    norm = K1 * (1 - B + B * index["lens"][i] / index["avg_len"])
+    return {w: round(index["idf"][w] * tf[w] * (K1 + 1) / (tf[w] + norm), 2)
+            for w in tokenize(query) if w in tf}

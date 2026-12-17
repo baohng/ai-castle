@@ -558,3 +558,31 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Predictions**: me 11/11, Claude 10/11
 
 **Next**: Step 3b `score_all()` (regression: gold chunk ≈ 2.70 for "download_button"), then run 16 questions on titled, then inspect misses
+
+## Day 31 — 2026-12-17 (Week 6, session 4 part 2: BM25 scoring and evaluation)
+
+**Built**
+- `week6/bm25.py`: `score_all()` (one BM25 score per chunk, K1 = 1.5, B = 0.75) and `explain()` (points per query word for one chunk)
+- `week6/19_score_check.py`: toy + regression check (gold chunk = 2.70)
+- `week6/20_bm25_eval.py`: BM25 on the titled corpus, 20 questions, section- and page-level scoring → `results/bm25.csv`
+- `week6/21_bm25_inspect.py`: top-5 + gold with per-word points
+
+**Numbers**
+- Toy: 0.481 / 0.936 / 0.481; gold `dashboards.md#6` for "download_button" = 2.70; only 7 of 589 chunks score > 0
+- BM25 by section: hit@5 7/16, recall@5 0.375, MRR 0.365 (dense titled 15/16, 0.740, 0.655)
+- BM25 by page: hit@5 8/16, recall@5 0.438, MRR 0.427 (dense titled 16/16, 1.000, 0.830)
+- Better than dense on 2 questions only: requirement.txt 4 → 2, cache_data vs cache_resource 2 → 1; ttl 1 → 3 (recall still 1.0)
+- download_button: gold rank 6 (7.89), 0.12 below rank 5; ranks 3 and 5 contain no `download_button` and win on "what" + "used"
+- top_score: weather 0.00, but Anthropic 12.46 and TypeScript 11.93 (no answer) > download_button 8.74
+
+**Learned**
+- BM25 is a hard filter: a chunk without the word gets exactly 0. Strong on exact names, blind to paraphrase and Vietnamese.
+- Without stopwords, filler words in the question ("what", "used") score as much as the keyword.
+- BM25 matches chunks that *use* `ttl` in code, not the chunk that *explains* it.
+- Score 0 means "nothing matched", but BM25 scores grow with query length, so still no threshold.
+
+**Predictions**: me 15/15 today (26/26 for the whole session), Claude 14/15 (24/26; overrated BM25: guessed 11/16 by page, got 8)
+
+**Python / tools**: `continue`; `sorted(range(n), key=lambda i: scores[i], reverse=True)` to rank indices; multi-line import in parentheses
+
+**Next**: session 5 — hybrid (dense titled + BM25, rank fusion) + the week's output table. Do not tune K1/B/stopwords on these 16 questions.

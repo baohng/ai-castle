@@ -1,0 +1,21 @@
+group,question,n_gold,rank,recall@5,rr,page_rank,page_recall,page_rr,top_score
+base,How do I keep a variable between re,2,,0.0,0.0,2.0,0.5,0.5,9.81
+base,Which version Python to choose when,2,1.0,1.0,1.0,1.0,1.0,1.0,19.71
+base,How Cloud find the 'requirement.txt,2,2.0,0.5,0.5,1.0,1.0,1.0,13.64
+base,How to set up API key for my app on,2,,0.0,0.0,,0.0,0.0,16.07
+base,How Anthropic counts token?,0,,,,,,,12.46
+base,How st.cache_data differ with st.ca,2,1.0,1.0,1.0,1.0,1.0,1.0,17.96
+base,How to hide the errors details from,2,,0.0,0.0,,0.0,0.0,11.44
+base,How many private app I can used fre,2,1.0,0.5,1.0,1.0,0.5,1.0,15.87
+A,Can my app have a night mode?,3,,0.0,0.0,,0.0,0.0,11.44
+A,Can I show a table in Streamlit lik,3,1.0,1.0,1.0,1.0,1.0,1.0,15.83
+A,Can my app handle many people chatt,1,,0.0,0.0,,0.0,0.0,13.19
+B,What is st.download_button used for,1,,0.0,0.0,,0.0,0.0,8.74
+B,How do I connect to Snowflake with ,1,1.0,1.0,1.0,1.0,1.0,1.0,17.76
+B,Do I need to set ttl for st.cache_d,3,3.0,1.0,0.3333333333333333,3.0,1.0,0.3333333333333333,16.36
+C,Which TypeScript version does Strea,0,,,,,,,11.93
+C,Thời tiết Hà Nội hôm nay thế nào?,0,,,,,,,0.0
+D,Tôi muốn biết cách kết nối với S3,0,,,,,,,5.03
+D,Tại sao tôi nên dùng Streamlit?,2,,0.0,0.0,,0.0,0.0,0.5
+E,My app reloads a big CSV every time,2,,0.0,0.0,,0.0,0.0,20.49
+E,Why should I use Streamlit?,2,,0.0,0.0,,0.0,0.0,6.25
