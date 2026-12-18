@@ -586,3 +586,33 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Python / tools**: `continue`; `sorted(range(n), key=lambda i: scores[i], reverse=True)` to rank indices; multi-line import in parentheses
 
 **Next**: session 5 — hybrid (dense titled + BM25, rank fusion) + the week's output table. Do not tune K1/B/stopwords on these 16 questions.
+
+## Day 32 — 2026-12-18 (Week 6, session 5: hybrid search + week output) — Week 6 closed
+
+**Built**
+- `week6/hybrid.py`: `rrf()` (Reciprocal Rank Fusion, k = 60), `dense_ranking()` (all 589 chunks), `bm25_ranking()` (only chunks with score > 0)
+- `week6/22_rrf_check.py`: 4-chunk toy with a known answer (A > C > D > B)
+- `week6/23_hybrid_eval.py`: hybrid on 20 questions, section- and page-level → `results/hybrid.csv`
+- `week6/24_hybrid_inspect.py`: top-5 + gold with rank on each side and RRF score
+- `week6/16_page_level.py`: adds BM25 + hybrid rows → `results/week6_summary.csv` (week output)
+
+**Numbers**
+- Rules fixed before running: k = 60, equal weights, dense ranks all 589, BM25 ranks only score > 0, K1/B unchanged
+- Hybrid by section: hit@5 12/16, recall@5 0.573, MRR 0.552 (dense titled 15/16, 0.740, 0.655; baseline 0.583 / 0.589)
+- Hybrid by page: hit@5 13/16, recall@5 0.760, MRR 0.653 (dense titled 16/16, 1.000, 0.830)
+- BM25 gives score > 0 to 460–579 of 589 chunks for every English question (weather 0, S3 5)
+- Lost: hide errors 1 → miss (gold BM25 rank 530: `showErrorDetails` is one token), chatting 5 → miss, D2 1 → miss
+- Gained: big CSV 5 → 2, requirement 4 → 3, cache 2 → 1
+- Best of week 6: dense + page title (0.740 section, 1.000 page)
+
+**Learned**
+- RRF rewards agreement: a chunk ranked 1st on one side only (1/61) loses to any chunk in the top ~60 of both
+- Fusing a strong retriever with a noisy one at equal weight drags the strong one down
+- Fix the fusion rules before seeing results; a bad result is still clean evidence
+- The tokenizer decides what BM25 can match (camelCase stays one token)
+
+**Predictions**: me 12/16 (+3/3 check questions), Claude 9/16 (overrated BM25 again)
+
+**Python / tools**: `dict.get(key, default)` to accumulate, `x if cond else y`
+
+**Next**: mock FDE #2, then quiz on weeks 5–6, then milestone 4. FastAPI `/search` still pending (before week 9).

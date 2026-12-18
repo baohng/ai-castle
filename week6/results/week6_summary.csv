@@ -1,0 +1,7 @@
+corpus,chunks,hit_sec,recall_sec,mrr_sec,hit_page,recall_page,mrr_page
+baseline,589,13,0.583,0.589,15,0.854,0.734
+titled,589,15,0.74,0.655,16,1.0,0.83
+fixed,1067,14,0.635,0.755,16,0.875,0.802
+sentences,1276,11,0.51,0.594,13,0.688,0.672
+titled_bm25,589,7,0.375,0.365,8,0.438,0.427
+titled_hybrid,589,12,0.573,0.552,13,0.76,0.653

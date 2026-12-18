@@ -44,4 +44,16 @@ for name, file in CORPORA.items():
                     "hit_page": page["rank"].notna().sum(), "recall_page": page["recall"].mean(),
                     "mrr_page": page["rr"].mean()})
 
-print(pd.DataFrame(summary).round(3).to_string(index=False))
+for name in ["bm25", "hybrid"]:  # NEW: these CSVs already hold both scorings
+    df = pd.read_csv(RESULTS / f"{name}.csv")
+    df = df[df["n_gold"] > 0]
+    assert len(df) == 16
+    summary.append({"corpus": f"titled_{name}", "chunks": 589,
+                    "hit_sec": df["rank"].notna().sum(), "recall_sec": df["recall@5"].mean(),
+                    "mrr_sec": df["rr"].mean(),
+                    "hit_page": df["page_rank"].notna().sum(), "recall_page": df["page_recall"].mean(),
+                    "mrr_page": df["page_rr"].mean()})
+
+table = pd.DataFrame(summary).round(3)                     # NEW
+table.to_csv(RESULTS / "week6_summary.csv", index=False)  # NEW
+print(table.to_string(index=False))
