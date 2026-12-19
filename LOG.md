@@ -616,3 +616,28 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Python / tools**: `dict.get(key, default)` to accumulate, `x if cond else y`
 
 **Next**: mock FDE #2, then quiz on weeks 5–6, then milestone 4. FastAPI `/search` still pending (before week 9).
+
+## Day 33 — 2026-12-19 (Mock FDE #2: two stakeholders, "just turn on hybrid")
+
+**Drill**
+- Claude played two stakeholders at NLS (HR/payroll SaaS): head of support (wants a customer-facing chatbot "before Tết") and engineering lead (intern prototype wrong on 4/10 test questions; "can you just turn on hybrid search?")
+- 7 interview rounds → one-page problem brief → graded against a hidden 14-item checklist
+
+**Score**: 7/14 (mock #1: ~10/14, one stakeholder)
+- Data/technical items 5/5: doc format (screenshots hold the steps), how users type (error codes like E-1042, no diacritics, different words than the docs), freshness (release every 2 weeks, ~15% outdated, no owner), prototype + test set (4/10 wrong, 50 questions with the senior agent)
+- Found a hidden source: a shared Google Sheet of ~300 "fix tips", which contradicted "everything is in the help center"
+- Business items 2/9: no volume, no time per step, no numeric success metric, no budget, deadline not questioned, never asked who "Khoa" is, the stakeholders' disagreement (customers vs. support agents first) not followed up or written down
+
+**Hidden facts I missed**
+- 1,800 tickets/month (~60% answerable from docs), 3,500 in January; 12 min per ticket, 6–7 min of it searching
+- Real deadline is the January peak, not Tết; budget ~$500/month; Khoa is the CEO and approves both
+- Tickets and the Sheet contain personal data; two enterprise contracts forbid sending employee data to third parties
+
+**Learned**
+- A vague answer ("takes forever", "before Tết", "ask Khoa") is a cue to ask for the number or the role
+- Don't promise time or rule out data before understanding the problem
+- Write the stakeholders' disagreement into the brief and ask who decides
+- Label every brief line [said] / [assumed] / [missing] while interviewing; 4 details in my brief were not what the client said
+- Answer pattern: short answer + my own number (hybrid 0.740 → 0.573) + one question
+
+**Next**: quiz on weeks 5–6 → milestone 4 → week 7
