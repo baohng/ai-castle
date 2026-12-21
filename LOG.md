@@ -659,3 +659,32 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 - With a client, direction + rough size + one follow-up question beats an exact number I can't recall.
 
 **Next:** Milestone 4 (Week 5–6 review), then Week 7, opening with a 10-minute refresh of the four weak topics.
+
+## Day 34 (2) — 2026-12-21 (Milestone 4 + Week 7, session 1 part 1: metadata and a common record)
+
+**Built**
+- Milestone 4 review (6/22 modules, on schedule; Week 5–6 predictions 87% vs Claude 75%).
+- Short review of the 4 weak quiz topics (no code).
+- `week7/meta.py`: `last_updated(page_path)` via `subprocess.run` on a partial clone of the docs history.
+- `week7/records.py`: `Record` dataclass (doc_id, format, url, title, page, updated, text) + `read_markdown(path)`.
+- `week7/01_dates.py`, `week7/02_records.py` (sanity checks).
+
+**Numbers**
+- Shallow clone (`--depth 1`): `git rev-list --count HEAD` = 1, so every page got the same date (2026-11-18).
+- Partial clone `--filter=blob:none --no-checkout`: 4.8 MB (full repo ~398 MB). Dates for 132 pages in 1.1 s, 0 missing, 14 distinct dates (2025-09-18 → 2026-11-18); caching.md = 2026-11-14.
+- Two commits touch 67/132 pages: 2025-09-18 (34, front-matter descriptions only) and 2026-10-26 (33, real content fixes).
+- Records: 132, 999,765 chars (matches Week 5), 132 unique URLs; typo `fromat` → TypeError "Did you mean 'format'?".
+
+**Learned**
+- Metadata can exist and still be meaningless (shallow clone → one date for everything, no error).
+- A git date means "file last touched", not "content last changed".
+- Ids based on section order (`#3`) break when a section is inserted → use heading-based ids for re-indexing.
+- TOAST: compress first; if still over ~2 KB, move out (long text is both compressed and toasted; vectors are not compressible).
+- recall@k (÷ gold count) vs RR (1 ÷ first gold rank) vs precision@k (÷ k): reordering the top-k only changes RR.
+
+**Predictions**
+- Me 8/11 (missed: shallow-clone dates, `#3` stability, distinct dates 30 vs 14). Claude 5/9.
+
+**Next**
+- Step 5: block-aware Markdown chunking (never split tables or code blocks), title + heading prefix.
+- Step 6: embed + score 16 questions; does it keep recall@5 0.740?
