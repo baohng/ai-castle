@@ -641,3 +641,21 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 - Answer pattern: short answer + my own number (hybrid 0.740 → 0.573) + one question
 
 **Next**: quiz on weeks 5–6 → milestone 4 → week 7
+
+## Day 34 — 2026-12-21 (Week 5–6 review quiz)
+
+**Built:** Nothing in the repo. Took a 14-question review quiz (10 multiple choice + 4 written) on a Claude artifact page that saved answers; Claude graded it and wrote feedback back to the page.
+
+**Numbers:** 9/18 — multiple choice 5/10, written 4/8 (1/2 on each).
+- Solid: input_type mismatch is a silent bug (MRR 0.49 → 0.17); normalized vectors make dot = cosine; no vector index = exact brute force; rule B labels; RRF threshold (a ≤ 61).
+- Missed: pgvector `<=>` returns cosine *distance* (0.0085), not similarity; TOAST holds the 4,100-byte vectors (uncompressed), not the text; recall@k vs reciprocal rank; title-prefix numbers (+1.4% tokens, recall 0.583 → 0.740); `\w` includes `_` (download_button stays one token, E-1042 splits).
+- Written answers: right direction, zero numbers, and no follow-up questions on the two client questions.
+
+**Drills:** recall vs RR follow-up checks — first two attempts gave both metrics the same value; after the "lost keys" example + interactive widget, the final conceptual check was 2/2.
+
+**Learned:**
+- recall@k = gold found ÷ number of gold (ignores rank); RR = 1 ÷ rank of the first gold (ignores how many gold); precision@k = gold found ÷ k. They move independently.
+- `<=>` is a distance: smaller = closer, which is why the SQL sorts ascending.
+- With a client, direction + rough size + one follow-up question beats an exact number I can't recall.
+
+**Next:** Milestone 4 (Week 5–6 review), then Week 7, opening with a 10-minute refresh of the four weak topics.
