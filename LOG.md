@@ -688,3 +688,30 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Next**
 - Step 5: block-aware Markdown chunking (never split tables or code blocks), title + heading prefix.
 - Step 6: embed + score 16 questions; does it keep recall@5 0.740?
+
+## Day 35 — 2026-12-22 (Week 7, session 1 part 2: block-aware Markdown chunking)
+
+**Built**
+- `week7/md_blocks.py`: `split_blocks` (text / code / table, never cut in half).
+- `week7/block_chunker.py`: `glue_headings`, `pack_blocks`, `block_chunks(record)` (title + section heading prefix, url and updated carried along).
+- `week7/03`–`07`: toy checks, corpus checks, embedding, `07_eval.py <corpus>` (section + page scoring, true rank in the whole corpus).
+
+**Numbers**
+- 4,936 blocks (617 code, 24 tables); 78 blocks over 1,000 chars.
+- 1,295 chunks, median 755 chars, 232,758 tokens (+2.9% vs titled), 30.9 MB.
+- By section: hit@5 15/16, recall@5 0.760, MRR 0.776 (titled 0.740 / 0.655).
+- By page: 16/16, recall@5 0.969, MRR 0.841 (titled 1.000 / 0.830).
+- st.download_button still missed: gold at rank 99, inside a 7,065-char table chunk.
+
+**Learned**
+- Each check catches one kind of bug: a wrong branch order split 617 code blocks into 1,727 pieces and the "no lost characters" check still passed.
+- Small chunks raise the rank of the first answer, but chunks from the same section compete for top-5 slots (3.8 distinct sections on average).
+- Never cutting a table is not enough: long tables should be split by row with the header repeated.
+- +0.02 recall on 16 questions is less than one question: "kept", not "improved".
+
+**Predictions**
+- Me 15/17. Claude 8/8 (only predicted from step 3b on).
+
+**Next**
+- Week 7, session 2: HTML into the same Record. Optional marked variant: split long tables by row.
+
