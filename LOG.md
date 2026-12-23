@@ -715,3 +715,29 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Next**
 - Week 7, session 2: HTML into the same Record. Optional marked variant: split long tables by row.
 
+## Day 36 — 2026-12-23 (Week 7, session 2 part 1: HTML into the same Record)
+
+**Built**
+- `week7/09_download_html.py`: download 132 docs pages once, safe to re-run.
+- `week7/html_page.py`: `load_article`, `load_body` (noise removed), `read_html` -> `Record`.
+- `week7/html_to_md.py`: `to_markdown` rewrites the tag tree into Markdown-like text.
+- `week7/08`, `10`–`13`: checks on one page, a toy page and the whole corpus.
+
+**Numbers**
+- 132/132 pages, 0 failed, 0 redirected, 25.1 MB, 125 s.
+- "The article that holds the h1" works on 132/132 pages.
+- 901,288 chars (Markdown: 999,765); 637/637 code blocks, 26/26 tables; same URL 132, same title 124.
+
+**Learned**
+- The server sends no last-modified header, so `updated = None`: unknown beats wrong.
+- Cleaning needs two checks: is noise left, and was real content removed? The first rule deleted 5,886 chars of real text on 11 index pages; only the max value showed it.
+- `find` returns only the first match, silently. Count tags after parsing.
+- The website is newer than my pinned Markdown: inserted sections shift ids (`multithreading.md#3` is now `#4`).
+
+**Predictions**
+- Me 19/24. Claude 15/21.
+
+**Next**
+- Step 5: compare sections with Markdown, map gold labels by heading text.
+- Step 6: chunk, embed, score the 16 questions against `blocks` (0.760 / 0.776).
+
