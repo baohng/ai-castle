@@ -1,0 +1,17 @@
+question,rank,recall,rr,page_rank,page_recall,page_rr,titled_rank,fixed_rank
+How do I keep a variable between re,2,0.5,0.5,2,1.0,0.5,2.0,3.0
+Which version Python to choose when,2,1.0,0.5,2,1.0,0.5,1.0,1.0
+How Cloud find the 'requirement.txt,1,0.5,1.0,1,1.0,1.0,4.0,1.0
+How to set up API key for my app on,3,0.5,0.3333333333333333,3,0.5,0.3333333333333333,3.0,4.0
+How st.cache_data differ with st.ca,1,0.5,1.0,1,0.5,1.0,2.0,1.0
+How to hide the errors details from,2,0.5,0.5,2,1.0,0.5,1.0,
+How many private app I can used fre,1,0.5,1.0,1,0.5,1.0,1.0,1.0
+Can my app have a night mode?,1,0.6666666666666666,1.0,1,1.0,1.0,2.0,1.0
+Can I show a table in Streamlit lik,1,1.0,1.0,1,1.0,1.0,1.0,1.0
+Can my app handle many people chatt,8,0.0,0.0,2,1.0,0.5,5.0,
+What is st.download_button used for,125,0.0,0.0,5,1.0,0.2,,1.0
+How do I connect to Snowflake with ,1,1.0,1.0,1,1.0,1.0,1.0,1.0
+Do I need to set ttl for st.cache_d,1,1.0,1.0,1,1.0,1.0,1.0,1.0
+Tại sao tôi nên dùng Streamlit?,1,0.5,1.0,1,1.0,1.0,1.0,1.0
+My app reloads a big CSV every time,1,0.5,1.0,1,1.0,1.0,5.0,2.0
+Why should I use Streamlit?,1,0.5,1.0,1,1.0,1.0,1.0,1.0

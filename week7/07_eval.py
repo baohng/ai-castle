@@ -10,6 +10,7 @@ from dense import QVECS
 from metrics import first_rank, recall_at_k, reciprocal_rank
 from questions import QUESTIONS
 from vec import dot
+from gold_map import map_gold                  # NEW
 
 K = 5
 ROOT = Path(__file__).parent.parent
@@ -21,6 +22,8 @@ for item in QUESTIONS:
     gold = item["gold"]
     if not gold:
         continue
+    if CORPUS == "html":                       # NEW
+        gold = [map_gold(g) for g in gold]     # NEW
     q_vec = QVECS[item["q"]]
     order = sorted(CHUNKS, key=lambda c: dot(q_vec, c["vector"]), reverse=True)
     secs = [f"{c['path']}#{c['sections'][0]}" for c in order]
@@ -49,3 +52,4 @@ for name, p in (("section", ""), ("page", "page_")):
 out = ROOT / "week7" / "results"
 out.mkdir(exist_ok=True)
 df.to_csv(out / f"{CORPUS}.csv", index=False)
+

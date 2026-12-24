@@ -741,3 +741,31 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 - Step 5: compare sections with Markdown, map gold labels by heading text.
 - Step 6: chunk, embed, score the 16 questions against `blocks` (0.760 / 0.776).
 
+## Day 37 — 2026-12-24 (Week 7, session 2 part 2: HTML vs Markdown on the 16 questions)
+
+**Built**
+- `week7/headings.py`, `week7/gold_map.py`: map gold labels by heading text, with asserts.
+- `week7/14`–`17`: heading diff, gold map check, HTML embedding, per-question comparison.
+- `week7/07_eval.py`: maps gold labels when the corpus is `html`.
+
+**Numbers**
+- Same heading list on 123/132 pages; 589 sections in Markdown, 598 in HTML.
+- 26 gold labels, 1 moved (`multithreading.md#3` -> `#4`).
+- 1,227 chunks, 43 over 1,000 chars, 212,871 tokens (-8.5% vs blocks), 29.2 MB.
+- By section: hit@5 14/16, recall@5 0.573, MRR 0.740 (blocks 0.760 / 0.776).
+- By page: 16/16, recall@5 0.906, MRR 0.783 (blocks 0.969 / 0.841).
+- recall@8 is equal for both (0.781): answers slipped from rank 3-5 to 6-8.
+
+**Learned**
+- I imported `map_gold` but never called it. Totals did not change; only one row was wrong (rank 33 instead of 8).
+- Counting tables and code blocks does not prove that no content was lost: alt text of 146 images is gone.
+- `st.download_button` went from rank 99 to 125 although its table chunk shrank by 63%: padding was not the problem.
+- File paths are not stable ids either: docs moved pages from `app-design/` to `design/`, URLs stayed the same.
+
+**Predictions**
+- Me 10/14. Claude 9/14.
+
+**Next**
+- Week 7, session 3: PDF with tables into the same Record. Choose the PDF source first.
+- Optional marked variant: keep image alt text in `to_markdown`.
+
