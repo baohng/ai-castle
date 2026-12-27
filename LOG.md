@@ -769,3 +769,32 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 - Week 7, session 3: PDF with tables into the same Record. Choose the PDF source first.
 - Optional marked variant: keep image alt text in `to_markdown`.
 
+## Day 38 — 2026-12-27 (Week 7, session 3: PDF with tables into the same Record)
+
+**Built**
+- `week7/pdf_page.py`, `pdf_text.py`, `pdf_records.py`: one PDF page -> one Record with a page number.
+- `week7/pdf_questions.py`: 5 questions, answers fixed before parsing.
+- `week7/18`–`25`: page inspection, table list, PDF vs HTML check, loss check, font styles, embedding, scoring.
+
+**Numbers**
+- Source: PostgreSQL 18.7 manual, 76 pages (chapter 8, appendix K), pinned by SHA-256.
+- 28 tables + 9 continued parts = 37; 238/238 rows match the HTML version.
+- 76 records, 189,543 chars, no letter or digit lost.
+- 262 chunks, 9 over 1,000 chars, 48,877 tokens, 6.2 MB.
+- Ranks among 1,557 chunks (PDF + Streamlit): 1, 1, 4, 29 -> hit@5 3/4.
+- The question without an answer scored 0.460, above an answerable one (0.421).
+
+**Learned**
+- A PDF stores characters with positions. Tables, paragraphs and headings are guesses.
+- The 3 "different" rows were zero-width spaces in the HTML, not PDF errors.
+- Perfect parsing is not enough: `timetz` ranks 29. Its chunk is a continued table without caption or section name.
+- The page number in the file (187) is not the printed one (148).
+- The PDF creation date gives the edition, not when a section changed.
+
+**Predictions**
+- Me 26/29. Claude 26/29.
+
+**Next**
+- Week 7, session 4: metadata columns in Postgres and filters in search.
+- Optional marked variant: carry section names and table captions across pages.
+
