@@ -798,3 +798,33 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 - Week 7, session 4: metadata columns in Postgres and filters in search.
 - Optional marked variant: carry section names and table captions across pages.
 
+## Day 39 — 2026-12-28 (Week 7, session 4: metadata filters in Postgres)
+
+**Built**
+- `week7/26_pg_create.py`, `27_pg_load.py`: table `doc_chunks` with format, page and updated. Safe to reload.
+- `week7/doc_search.py`: `search()` with filters for format, date and folder.
+- `week7/28`–`30`, `filter_eval_set.py`: filter demo, regression, scoring of four filter settings.
+
+**Numbers**
+- 2,784 chunks: 1,295 md, 1,227 html (no date), 262 pdf. Load time 0.23-0.26 s.
+- Postgres and Python return the same top 5 on 20/20 questions, for md and html.
+- 16 Streamlit questions, hit@5 / recall@5 / MRR:
+  - no filter: 14 / 0.510 / 0.719
+  - right format: 15 / 0.760 / 0.776
+  - date, keep unknown: 14 / 0.510 / 0.719
+  - date, drop unknown: 12 / 0.573 / 0.677 (3 questions lost)
+- 4 PDF questions: 3/4 with every setting.
+
+**Learned**
+- Filtering before top-k sees the whole table; filtering after sees only 5 chunks.
+- NULL fails both `>=` and `<`, without any error.
+- `a AND b OR c` means `(a AND b) OR c`. Without parentheses, 1,227 html chunks leaked in.
+- Two copies of the same page (md and html) push other answers out of the top 5.
+- An old date does not mean old content: one bulk commit only changed descriptions.
+
+**Predictions**
+- Me 22/25. Claude 12/17.
+
+**Next**
+- Week 7, session 5: incremental re-index, one source per page, one `ingest` command.
+- Check why PDF MRR went from 0.563 to 0.438. Save the PDF question vectors first.
