@@ -19,7 +19,7 @@ class Record:
     updated: str | None
     text: str
 
-def read_markdown(path: Path) -> Record:
+def read_markdown(path: Path, root: Path = DOCS) -> Record:
     """One Markdown page -> one Record (front matter -> metadata, body -> text)."""
     _, front, body = path.read_text(encoding="utf-8").split("---\n", 2)
     meta = {}
@@ -27,7 +27,7 @@ def read_markdown(path: Path) -> Record:
         if ":" in line:
             key, value = line.split(":", 1)
             meta[key.strip()] = value.strip()
-    doc_id = str(path.relative_to(DOCS))
+    doc_id = str(path.relative_to(root))
     return Record(
         doc_id = doc_id,
         format = "md",

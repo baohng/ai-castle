@@ -828,3 +828,32 @@ Week 5 session 2: a few hundred passages, batch embedding under the rate limit, 
 **Next**
 - Week 7, session 5: incremental re-index, one source per page, one `ingest` command.
 - Check why PDF MRR went from 0.563 to 0.438. Save the PDF question vectors first.
+
+
+## Day 40 — 2026-12-29 (Week 7, session 5 part 1: incremental re-index)
+
+**Built**
+- `week7/chunk_key.py`, `sync_plan.py`: stable keys (url | heading | n), sha256 hashes, and a plan with four groups.
+- `week7/live_store.py`, `live_sync.py`, `md_source.py`: table `live_chunks`, upsert, delete, and a stop when a run would delete more than 20%.
+- `week7/31`–`35`: key check, toy check, dry run on the new docs, seed, sync.
+
+**Numbers**
+- Docs 2026-11-18 -> 2026-12-24: new 129, changed 163, same 1,126, deleted 6.
+- Embedded 292 of 1,418 chunks (20.6%), 58,700 tokens, 5.1 s. Second run: 0 embedded, 2.0 s.
+- Control (old docs vs stored chunks): 0 changes.
+- Chunks to embed by key design: url + heading 292, url + section number 329, file path in key 677, whole page 898, everything 1,418.
+
+**Learned**
+- The key says where a chunk lives. The hash says if it changed.
+- Python's `hash()` gives a new value for a string in every run. Use sha256.
+- Upsert never deletes. Removed sections need their own delete step.
+- A wrong folder looks like "all pages were removed", with no error.
+- For a small store, incremental re-indexing saves almost no money.
+
+**Predictions**
+- Me 18/22. Claude 2/6.
+
+**Next**
+- Week 7, session 5 part 2: refresh metadata for all rows, one source per page, PDF, one `ingest` command.
+- Score the 16 questions again on the new docs.
+
